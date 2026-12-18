@@ -1,8 +1,38 @@
 'use strict'
-const CONTRIBUTE_ENDPOINT='https://formsubmit.co/ajax/95091f96d279133fa449da487b853314'
+const CONTRIBUTE_AJAX_ENDPOINT='https://formsubmit.co/ajax/95091f96d279133fa449da487b853314'
+const CONTRIBUTE_UPLOAD_ENDPOINT='https://formsubmit.co/95091f96d279133fa449da487b853314'
 const CONTRIBUTE_MAX_FILES=5
-const CONTRIBUTE_MAX_BYTES=4.2*1024*1024
+const CONTRIBUTE_MAX_BYTES=8*1024*1024
 const CONTRIBUTE_ALLOWED_EXT=/\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
+
+async function prepareUploadFile(file){
+ // FormSubmit's multipart endpoint rejects .webp with HTTP 500; also re-encoding images
+ // through Canvas strips client-side EXIF/GPS metadata before upload.
+ if(!/\.(webp|jpe?g|png)$/i.test(file.name))return {blob:file,name:file.name}
+ try{
+  const url=URL.createObjectURL(file)
+  const imgEl=await new Promise((resolve,reject)=>{
+   const im=new Image()
+   im.onload=()=>resolve(im);im.onerror=reject;im.src=url
+  })
+  URL.revokeObjectURL(url)
+  const maxDim=2400
+  const scale=Math.min(1,maxDim/Math.max(imgEl.naturalWidth||1,imgEl.naturalHeight||1))
+  const w=Math.max(1,Math.round(imgEl.naturalWidth*scale))
+  const h=Math.max(1,Math.round(imgEl.naturalHeight*scale))
+  const cv=document.createElement('canvas')
+  cv.width=w;cv.height=h
+  const ctx=cv.getContext('2d')
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h)
+  ctx.drawImage(imgEl,0,0,w,h)
+  const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/jpeg',0.88))
+  if(blob){
+   const cleanName=file.name.replace(/\.(webp|png|jpe?g)$/i,'.jpg')
+   return {blob,name:cleanName}
+  }
+ }catch{}
+ return {blob:file,name:file.name}
+}
 
 function getContributions(){
  return Array.isArray(window.ARCHIVE?.contributions)?window.ARCHIVE.contributions:[]
@@ -174,7 +204,7 @@ function contributePage(){
    </ul>
   </div>
  <div class="contribLayout">
-  <form id="contribForm" class="contribForm" method="POST" action="${CONTRIBUTE_ENDPOINT}" enctype="multipart/form-data" novalidate>
+  <form id="contribForm" class="contribForm" method="POST" action="${CONTRIBUTE_UPLOAD_ENDPOINT}" enctype="multipart/form-data" novalidate>
    <input type="text" name="_honey" class="hpField" tabindex="-1" autocomplete="off" aria-hidden="true">
    <input type="hidden" name="_subject" value="[Natalia Belkin Archive] New Family Submission">
    <input type="hidden" name="_template" value="table">
@@ -222,7 +252,7 @@ function contributePage(){
     <div class="uploadBox" id="cDrop">
      <input id="cFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.txt,.rtf,.odt">
      <p><strong>${html(loc('Выберите файлы или перетащите их сюда','Choose files or drag them here','בחרו קבצים או גררו אותם לכאן'))}</strong></p>
-     <small>${html(loc('Фото (JPG, PNG, WebP), PDF или тексты · до 5 файлов, суммарно до 4 МБ. Все файлы проверяются на личные данные, а GPS/EXIF удаляются.','Images (JPG, PNG, WebP), PDF or text docs · up to 5 files, 4 MB total. All files are scanned for sensitive info and GPS/EXIF metadata is stripped.','תמונות (JPG, PNG, WebP), קובצי PDF או מסמכים · עד 5 קבצים, עד 4 מ״ב יחד. כל הקבצים נסרקים למידע רגיש ומטא-דאטה של מיקום/EXIF מוסרת.'))}</small>
+     <small>${html(loc('Фото (JPG, PNG, WebP), PDF или тексты · до 5 файлов, суммарно до 8 МБ. Все файлы проверяются на личные данные, а GPS/EXIF удаляются.','Images (JPG, PNG, WebP), PDF or text docs · up to 5 files, 8 MB total. All files are scanned for sensitive info and GPS/EXIF metadata is stripped.','תמונות (JPG, PNG, WebP), קובצי PDF או מסמכים · עד 5 קבצים, עד 8 מ״ב יחד. כל הקבצים נסרקים למידע רגיש ומטא-דאטה של מיקום/EXIF מוסרת.'))}</small>
     </div>
     <ul class="fileQueue" id="cFileList" aria-live="polite"></ul>
    </div>
@@ -276,7 +306,7 @@ function contributePage(){
   if(!queuedFiles.length){fileList.innerHTML='';return}
   const total=queuedFiles.reduce((s,f)=>s+f.size,0)
   fileList.innerHTML=queuedFiles.map((f,i)=>`<li><span><strong>${html(f.name)}</strong> <small>${formatBytes(f.size)}</small></span><button type="button" class="textbtn" data-rm="${i}" aria-label="${html(loc('Удалить файл','Remove file','הסרת קובץ'))}">${icon('close',16)}</button></li>`).join('')+
-  `<li class="fileTotal"><small>${html(loc('Всего: ','Total: ','סה״כ: ')+formatBytes(total)+' / 4.2 MB')}</small></li>`
+  `<li class="fileTotal"><small>${html(loc('Всего: ','Total: ','סה״כ: ')+formatBytes(total)+' / 8 MB')}</small></li>`
  }
  function addFiles(listFiles){
   status.hidden=true
@@ -292,7 +322,7 @@ function contributePage(){
    if(queuedFiles.some(x=>x.name===f.name&&x.size===f.size))continue
    const nextTotal=queuedFiles.reduce((s,x)=>s+x.size,0)+f.size
    if(nextTotal>CONTRIBUTE_MAX_BYTES){
-    showStatus('err',loc('Общий размер файлов превышает 4.2 МБ. Пожалуйста, разделите отправку на несколько сообщений или уменьшите размер файлов.','Total attachment size exceeds 4.2 MB. Please split into separate submissions or use smaller files.','הנפח הכולל של הקבצים חורג מ־4.2 מ״ב. אנא פצלו לכמה שליחות או הקטינו את הקבצים.'))
+    showStatus('err',loc('Общий размер файлов превышает 8 МБ. Пожалуйста, разделите отправку на несколько сообщений или уменьшите размер файлов.','Total attachment size exceeds 8 MB. Please split into separate submissions or use smaller files.','הנפח הכולל של הקבצים חורג מ־8 מ״ב. אנא פצלו לכמה שליחות או הקטינו את הקבצים.'))
     continue
    }
    queuedFiles.push(f)
@@ -358,25 +388,44 @@ function contributePage(){
   fd.set('submitted_at',new Date().toISOString())
   fd.set('contributor_name',author)
   fd.set('details',details)
-  queuedFiles.forEach((f,i)=>fd.append(i===0?'attachment':'attachment'+(i+1),f,f.name))
+  const hasFiles=queuedFiles.length>0
 
   submitBtn.disabled=true
   const originalLabel=submitBtn.innerHTML
   submitBtn.textContent=loc('Отправка…','Sending…','שולח…')
   try{
-   const res=await fetch(CONTRIBUTE_ENDPOINT,{method:'POST',referrerPolicy:'origin',headers:{Accept:'application/json'},body:fd})
-   let body={}
-   try{body=await res.json()}catch{}
-   if(!res.ok||body.success==='false'||body.success===false){
-    const msg=body.message||'HTTP '+res.status
-    if(/activat/i.test(msg)){
+   if(hasFiles){
+    for(let i=0;i<queuedFiles.length;i++){
+     const prepared=await prepareUploadFile(queuedFiles[i])
+     fd.append(i===0?'attachment':'attachment_'+(i+1),prepared.blob,prepared.name)
+    }
+    const res=await fetch(CONTRIBUTE_UPLOAD_ENDPOINT,{method:'POST',referrerPolicy:'origin',body:fd})
+    const text=await res.text()
+    if(!res.ok||/Make sure you open this page|Unable to submit form/i.test(text)){
+     throw new Error('HTTP '+res.status)
+    }
+    if(/needs Activation|Activate Form/i.test(text)){
      showStatus(
       'err',
-      loc('Форма ещё ожидает одноразовой активации администратором архива (письмо активации уже отправлено на почту). Пожалуйста, попробуйте снова через минуту.','The form is awaiting one-time activation by the archive owner (the activation email has been sent). Please try again in a moment.','הטופס ממתין להפעלה חד-פעמית בידי מנהל הארכיון (מייל ההפעלה כבר נשלח). אנא נסו שוב בעוד רגע.')
+      loc('Форма ещё ожидает одноразовой активации администратором архива. Пожалуйста, попробуйте снова через минуту.','The form is awaiting one-time activation by the archive owner. Please try again in a moment.','הטופס ממתין להפעלה חד-פעמית בידי מנהל הארכיון. אנא נסו שוב בעוד רגע.')
      )
      return
     }
-    throw new Error(msg)
+   }else{
+    const res=await fetch(CONTRIBUTE_AJAX_ENDPOINT,{method:'POST',referrerPolicy:'origin',headers:{Accept:'application/json'},body:fd})
+    let body={}
+    try{body=await res.json()}catch{}
+    if(!res.ok||body.success==='false'||body.success===false){
+     const msg=body.message||'HTTP '+res.status
+     if(/activat/i.test(msg)){
+      showStatus(
+       'err',
+       loc('Форма ещё ожидает одноразовой активации администратором архива (письмо активации уже отправлено на почту). Пожалуйста, попробуйте снова через минуту.','The form is awaiting one-time activation by the archive owner (the activation email has been sent). Please try again in a moment.','הטופס ממתין להפעלה חד-פעמית בידי מנהל הארכיון (מייל ההפעלה כבר נשלח). אנא נסו שוב בעוד רגע.')
+      )
+      return
+     }
+     throw new Error(msg)
+    }
    }
    showStatus(
     'ok',
