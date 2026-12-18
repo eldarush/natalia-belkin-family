@@ -1,12 +1,18 @@
 'use strict'
 const language=document.documentElement.lang
 const loc=(ru,en,he)=>language==='en'?en:language==='he'?he:ru
-const palette={1:'#206344',2:'#235b99'}
-const sourceTitle=n=>n===1?loc('Семейный архив','Family archive','הארכיון המשפחתי'):n===2?loc('Исследование','Research','מחקר'):loc('Оба источника','Both sources','שני המקורות')
+const palette={1:'#206344',2:'#235b99',4:'#a84a1b'}
+const bitTitle=b=>b===1?loc('Семейный архив','Family archive','הארכיון המשפחתי'):b===2?loc('Исследование','Research','מחקר'):loc('Дополнение родных','Family contribution','תרומת המשפחה')
+function sourceTitle(n){
+ if(n===3)return loc('Оба источника','Both sources','שני המקורות')
+ const parts=[1,2,4].filter(b=>n&b).map(bitTitle)
+ return parts.length?parts.join(' · '):bitTitle(1)
+}
 function provenance(n,show=false){
  if(!n)return ''
  const title=sourceTitle(n)
- return `<i class="origin mark${n}${show?' written':''}" ${show?'':`role="img" aria-label="${title}" `}title="${title}"><i aria-hidden="true"></i>${show?title:''}</i>`
+ const dots=[1,2,4].filter(b=>n&b).map(b=>`<b class="o${b}"></b>`).join('')
+ return `<i class="origin mark${n}${show?' written':''}" ${show?'':`role="img" aria-label="${title}" `}title="${title}"><i aria-hidden="true">${dots}</i>${show?title:''}</i>`
 }
 const kinSource=(a,b)=>graph[a].find(item=>item.k===b)?.e.origin
 function kinMark(a,b){
@@ -15,9 +21,15 @@ function kinMark(a,b){
  return n
 }
 function evidenceLine(k,i,t){
- const [tag,docs,stories]=P[k].noteLinks[i]
- const sources=[...docs.map(n=>[`#${B[n]?'read':'source'}/${n}`,T[n],1]),...stories.map(n=>['#story/'+n,R[n].title,R[n].origin])]
- const refs=sources.length?`<details class="noteRefs"><summary>${provenance(tag,true)} ${icon('right',14)}</summary><div>${sources.map(([path,label,origin])=>`<a href="${path}">${provenance(origin)}${html(label)}</a>`).join('')}</div></details>`:provenance(tag,true)
+ const [tag,docs,stories,contribs=[]]=P[k].noteLinks[i]
+ const contribSources=contribs.map(id=>{
+  const c=typeof contributionById==='function'?contributionById(id):null
+  const label=c?`${loc('Добавил(а): ','Added by ','הוסיף/ה: ')}${c.author}${c.date?' · '+c.date:''}`:id
+  return ['#contribution/'+id,label,4]
+ })
+ const sources=[...docs.map(n=>[`#${B[n]?'read':'source'}/${n}`,T[n],1]),...stories.map(n=>['#story/'+n,R[n].title,R[n].origin]),...contribSources]
+ const byline=contribs.length&&typeof contributionByline==='function'?contributionByline(contribs):''
+ const refs=sources.length?`<details class="noteRefs"><summary>${provenance(tag,true)}${byline} ${icon('right',14)}</summary><div>${sources.map(([path,label,origin])=>`<a href="${path}">${provenance(origin)}${html(label)}</a>`).join('')}</div></details>`:provenance(tag,true)+byline
  return `<div class="noteLine mark${tag}"><p>${html(t)}</p>${refs}</div>`
 }
 const pagePath=lang=>({en:'en.html',he:'he.html',ru:'index.html'}[lang])
@@ -34,22 +46,29 @@ function changeEdition(lang){
 }
 function originBar(){
  const title=loc('Язык','Language','שפה')
- const msg=loc('Зелёный круг отмечает сведения из семейных файлов и MyHeritage. Синий ромб означает дополнение из внешнего источника. Два знака вместе показывают, что на странице собраны материалы обоих видов. Нажмите на подпись под абзацем, чтобы увидеть его источники.','A green circle marks material from the family files and MyHeritage. A blue diamond marks material added from outside sources. The two symbols together mean the entry draws on both. Select a label below a paragraph to see its sources.','עיגול ירוק מציין מידע מקובצי המשפחה ומ־MyHeritage. מעוין כחול מציין מידע נוסף ממקורות חיצוניים. שני הסימנים יחד מופיעים כשנעשה שימוש בשני סוגי המקורות. לחצו על התווית מתחת לפסקה כדי לראות את המקורות שלה.')
- $('#edition').innerHTML=`<details class="originKey"><summary>${provenance(1,true)}${provenance(2,true)}<span aria-hidden="true">?</span></summary><p>${msg}</p></details><div class="languages" role="group" aria-label="${title}" dir="ltr">${[['ru','Русский','РУС'],['en','English','EN'],['he','עברית','עב׳']].map(([lang,label,short])=>`<button type="button" lang="${lang}" title="${label}" aria-label="${label}" data-language="${lang}" aria-pressed="${language===lang}"><span>${label}</span><b>${short}</b></button>`).join('')}</div>`
+ const msg=loc('Зелёный круг отмечает сведения из семейных файлов и MyHeritage. Синий ромб означает дополнение из внешнего исследования. Терракотовый квадрат отмечает правки, документы и воспоминания, добавленные родственниками и читателями — рядом указано имя автора и приложенный источник. Сочетание знаков показывает, что на странице собраны материалы нескольких видов. Нажмите на подпись под абзацем, чтобы увидеть его источники.','A green circle marks material from the family files and MyHeritage. A blue diamond marks material added from outside research. A terracotta square marks corrections, documents and memories contributed by family members and readers, credited by name with saved sources. Combined symbols mean the entry draws on more than one kind of source. Select a label below a paragraph to see its sources.','עיגול ירוק מציין מידע מקובצי המשפחה ומ־MyHeritage. מעוין כחול מציין מידע נוסף ממחקר חיצוני. ריבוע בצבע טרקוטה מציין תיקונים, מסמכים וזיכרונות שנשלחו בידי בני משפחה וקוראים, בציון שם התורם והמקור שנשמר. שילוב סימנים מופיע כשנעשה שימוש ביותר מסוג מקור אחד. לחצו על התווית מתחת לפסקה כדי לראות את המקורות שלה.')
+ $('#edition').innerHTML=`<details class="originKey"><summary>${provenance(1,true)}${provenance(2,true)}${provenance(4,true)}<span aria-hidden="true">?</span></summary><p>${msg}</p></details><div class="languages" role="group" aria-label="${title}" dir="ltr">${[['ru','Русский','РУС'],['en','English','EN'],['he','עברית','עב׳']].map(([lang,label,short])=>`<button type="button" lang="${lang}" title="${label}" aria-label="${label}" data-language="${lang}" aria-pressed="${language===lang}"><span>${label}</span><b>${short}</b></button>`).join('')}</div>`
  $('#edition').onclick=e=>{let lang=e.target.closest('[data-language]')?.dataset.language;if(lang&&lang!==language)changeEdition(lang)}
 }
 function originOptions(){
- return select('proofFilter',loc('Происхождение сведений','Filter by source','סינון לפי מקור'),[['',loc('Все источники','All sources','כל המקורות')],['1',sourceTitle(1)],['2',sourceTitle(2)],['3',sourceTitle(3)],['new',loc('Только новые имена','Research additions only','שמות שנוספו במחקר')]],params.get('proof')||'')
+ return select('proofFilter',loc('Происхождение сведений','Filter by source','סינון לפי מקור'),[['',loc('Все источники','All sources','כל המקורות')],['1',sourceTitle(1)],['2',sourceTitle(2)],['4',sourceTitle(4)],['3',sourceTitle(3)],['new',loc('Только новые имена','Research additions only','שמות שנוספו במחקר')]],params.get('proof')||'')
 }
 function sourceTest(k,type){
  if(type==='new')return P[k].origins.name===2
  return !type||(P[k].origin&+type)===+type
 }
 function dualPaint(context,n,x1,y1,x2,y2){
- if(n!==3)return palette[n]||palette[1]
+ const cols=[1,2,4].filter(b=>n&b).map(b=>palette[b])
+ if(cols.length<=1)return cols[0]||palette[1]
  const gradient=context.createLinearGradient(x1,y1,x2,y2)
- gradient.addColorStop(0,palette[1]);gradient.addColorStop(.5,palette[1]);gradient.addColorStop(.5,palette[2]);gradient.addColorStop(1,palette[2])
+ const step=1/cols.length
+ cols.forEach((col,i)=>{gradient.addColorStop(i*step,col);gradient.addColorStop((i+1)*step,col)})
  return gradient
+}
+function hotNodeFill(n){
+ if(n===4)return '#7c3210'
+ if(n===2)return '#164167'
+ return '#17412e'
 }
 
 

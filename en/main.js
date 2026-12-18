@@ -13,7 +13,7 @@ function routePage(){
  route=key;params=new URLSearchParams(val.slice(1).join('?'))
  const [a,b,c,d]=parts.map(s=>/^[a-zA-Z0-9-]{1,36}$/.test(s)&&!Object.hasOwn(Object.prototype,s)?s:'')
  const isNum=/^\d+$/.test(a||'')
- const active=({file:'folders',register:'sources',album:'albums',person:'people',story:'timeline',stories:'timeline',read:'library',source:'sources',about:'sources'})[route]||route
+ const active=({file:'folders',register:'sources',album:'albums',person:'people',story:'timeline',stories:'timeline',read:'library',source:'sources',contribution:'sources',about:'sources'})[route]||route
  frame(route==='films'?'albums':active);main.className='page '+(route==='home'?'home':'inside')
  const siteTitle='People and Years'
  let title=routes.find(([url])=>url.split('/')[0]===active)?.[1]||''
@@ -36,6 +36,8 @@ function routePage(){
   case 'story':storyPage(isNum?+a:-1);title=R[+a]?.title||title;break
   case 'sources':sourcesPage();break
   case 'source':sourceDetail(a);title=T[+a]||title;break
+  case 'contribute':contributePage();title='Contribute to the archive';break
+  case 'contribution':contributionDetailPage(a);title=contributionById(a)?'Contribution · '+contributionById(a).author:'Family contributions';break
   case 'search':searchPage();title='Search';break
   case 'about':aboutPage();title='About the archive';break
   default:home();title='Family archive'
@@ -77,6 +79,7 @@ function home(){
  ${section('Where to begin',profiles(['M76','M77','M84','M85','M73','M74','M66','M68']),'Everyone','people')}
  ${section('Family stories',stories([13,3,0,10,19,8]),'All stories','stories')}
  ${section('From the library',shelf([125,64,70,62,37,17]),'All texts','library')}
+ ${contributeCallout()}
  <div class="stats">${[[ids.length,'people','People'],[A.length,'albums','Albums'],[O.length,'library','Manuscripts'],[R.length,'stories','Stories'],[sourceCount,'sources','External sources']].map(([n,link,t])=>`<a href="#${link}"><strong>${size(n)}</strong>${t}</a>`).join('')}</div>`
  const slides=[[F.hero,'Kavkazskaya, 1915',13],[F.sisters,'Grigory and Anna Andreev with their daughters',0],[F.chile,'In the Lipschütz family garden. Chile, 1969',10]]
  let active=0
@@ -128,7 +131,7 @@ function person(k){
  const groups=[['Parents',parentIds(k)],['Marriages and family',kin(k,'partner')],['Children',childIds(k)],['Siblings',siblings(k)],['Other relationships',other]]
  const shots=uniq([...p.photos.slice(1),...p.related||[]]),articles=p.sources.map(Number),albums=A.filter(a=>a.ids.includes(k))
  const paths='M76'
- main.innerHTML=`${back('people','Everyone')}<div class="personIntro"><div>${p.photos.length?viewPhoto(p.photos[0],name(k),'person/'+k,'profilephoto',true):portrait(k,true)}</div><div><div class="nameSource">${provenance(p.origin,true)}</div><h1>${html(name(k))}</h1>${alt.length?`<p class="alt">${html(alt.join(' · '))}</p>`:''}<div class="lifedates">${dates.map(([t,a,b,x,y])=>`<div><small>${t}</small><span>${[a&&provenance(p.origins[x])+html(a),b&&(a&&p.origins[x]===p.origins[y]?'':provenance(p.origins[y]))+html(b)].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>
+ main.innerHTML=`${back('people','Everyone')}<div class="personIntro"><div>${p.photos.length?viewPhoto(p.photos[0],name(k),'person/'+k,'profilephoto',true):portrait(k,true)}</div><div><div class="nameSource">${provenance(p.origin,true)}</div><h1>${html(name(k))}</h1>${alt.length?`<p class="alt">${html(alt.join(' · '))}</p>`:''}<div class="lifedates">${dates.map(([t,a,b,x,y])=>`<div><small>${t}</small><span>${[a&&provenance(p.origins[x])+html(a),b&&(a&&p.origins[x]===p.origins[y]?'':provenance(p.origins[y]))+html(b)].filter(Boolean).join(' · ')}${x?fieldContributionTag(p,x):''}${y&&p.addedBy?.[y]!==p.addedBy?.[x]?fieldContributionTag(p,y):''}</span></div>`).join('')}</div>
  <div class="actions">${btn(treeURL(k),'Show in tree','tree')}${k!=='M76'?btn('tree/'+k+'/path/'+paths,`Connection to ${paths==='M86'?'Eldar':'Natalia'}`,'','secondary'):''}</div></div></div>
  ${biography(k)}
  <div class="familygroups">${groups.map(([title,arr])=>arr.length?`<section><h2>${title}</h2>${arr.map(v=>{let direction=graph[k].find(e=>e.k===v);const d=direction?.e
@@ -137,5 +140,5 @@ function person(k){
  ${section('Stories',stories(articles))}
  ${section('Family sources',docList(p.docs))}
  ${section('Albums',albumGrid(albums))}
- <div class="provenance"><div class="linkMap">${btn('tree/'+k+'/all','Full tree','tree','secondary')}</div><h3>About this record</h3>${p.refs.length?`<p>${provenance(1)}Family database MyHeritage · ${p.refs.map(prevVersions).join(' ')}</p>`:''}${p.aliases.some(v=>/[A-Za-z]/.test(v))?`<p>Names used in documents · ${html(p.aliases.filter(v=>/[a-z]/i.test(v)).join(' · '))}</p>`:''}<details><summary>Sources for family relationships</summary>${graph[k].map(e=>`<div class="edgeref"><a href="#person/${e.k}">${provenance(e.e.origin)}${relationLabel(e.k,e.t,e.e)} · ${html(name(e.k))}</a><div>${edgeSources(e.e)}</div></div>`).join('')}</details></div>`
+ <div class="provenance"><div class="linkMap">${btn('tree/'+k+'/all','Full tree','tree','secondary')}</div><h3>About this record</h3>${personContributionsBlock(k)}${p.refs.length?`<p>${provenance(1)}Family database MyHeritage · ${p.refs.map(prevVersions).join(' ')}</p>`:''}${p.aliases.some(v=>/[A-Za-z]/.test(v))?`<p>Names used in documents · ${html(p.aliases.filter(v=>/[a-z]/i.test(v)).join(' · '))}</p>`:''}<details><summary>Sources for family relationships</summary>${graph[k].map(e=>`<div class="edgeref"><a href="#person/${e.k}">${provenance(e.e.origin)}${relationLabel(e.k,e.t,e.e)} · ${html(name(e.k))}</a><div>${edgeSources(e.e)}</div></div>`).join('')}</details><div class="personContribAction">${contributeActionLink('person='+k)}</div></div>`
 }

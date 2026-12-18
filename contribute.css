@@ -1,0 +1,80 @@
+/* Family contributions, attribution & submission form */
+.contribBy{color:var(--contrib);font-weight:500;font-size:.9em}
+.contribInline{display:inline-flex;align-items:center;gap:4px;font:500 .84rem/1.3 var(--ui);color:var(--contrib);margin-inline-start:8px;padding:2px 8px;border-radius:99px;background:#f8ece4;text-decoration:none}
+.contribInline:hover{background:#f0d9c9;text-decoration:underline}
+.contribCap{display:block;margin-top:4px;font:500 .84rem/1.35 var(--ui);color:var(--contrib)}
+.contribCap a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.storyContrib{margin:16px 0 6px;padding:12px 16px;border-inline-start:3px solid var(--contrib);background:#fbf3ec;border-radius:0 6px 6px 0;font-size:.95rem}
+html[dir=rtl] .storyContrib{border-radius:6px 0 0 6px}
+.storyContrib a{color:var(--contrib);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.contribSection{margin:20px 0 14px;padding:18px 20px;background:#fbf5ee;border:1px solid #e6cdb9;border-radius:8px}
+.contribSection h4{margin:0 0 12px;font:500 1.05rem/1.3 var(--ui);color:#6e3112;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.contribList{display:grid;gap:14px}
+.contribCard{padding-top:12px;border-top:1px solid #e8d6c7}
+.contribCard:first-child{padding-top:0;border-top:0}
+.contribHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.contribHead a{color:var(--contrib);font:600 1.05rem/1.3 var(--serif);text-decoration:underline;text-underline-offset:3px}
+.contribCard p{margin:0 0 8px;color:var(--ink);font-size:.96rem;line-height:1.5}
+.contribFiles{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.contribSourceLink,.contribSourceItem{display:inline-flex;flex-direction:column;gap:4px;padding:10px 14px;border:1px solid #dec7b4;border-radius:7px;background:var(--white);max-width:100%}
+.contribSourceLink strong,.contribSourceItem strong{font:500 1rem/1.3 var(--ui);color:var(--contrib)}
+.contribThumb{margin-top:6px;max-height:140px;width:auto;border-radius:4px;border:1px solid var(--line)}
+.contribEntry .contribSummary{margin:8px 0 6px;font:400 1.05rem/1.45 var(--serif);color:#3c4338}
+.contribEmpty{padding:28px;border:1px solid #e6d4c4;background:#fbf6f0;border-radius:10px;max-width:740px}
+.contribEmpty p{margin:0 0 14px;font:400 1.15rem/1.55 var(--serif);color:var(--ink)}
+.contribDetailHead{margin-bottom:24px}
+.contribDetailHead h1{margin:6px 0 8px}
+.contribDetailBody{margin-bottom:24px}
+
+/* Home banner */
+.contribBanner{margin-top:clamp(42px,4.8vw,74px);padding:clamp(22px,2.8vw,36px);border:1px solid #e2cbb7;border-radius:10px;background:linear-gradient(135deg,#fcf7f0,#f8ede2);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.contribBanner>div:first-child{max-width:760px}
+.contribBanner h2{font-size:clamp(26px,2.4vw,38px);margin:6px 0 10px}
+.contribBanner p{font:400 clamp(17px,1.25vw,20px)/1.5 var(--serif);color:#3d4438}
+
+/* Submission Form */
+.contribLayout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.85fr);gap:clamp(24px,3.6vw,54px);align-items:start;margin-top:12px}
+.contribForm{display:grid;gap:20px;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,2.6vw,34px)}
+.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.formField{display:grid;gap:7px;min-width:0;align-content:start}
+.formField label{font-weight:600;color:var(--forest);font-size:.98rem}
+.formField .req{color:var(--contrib)}
+.formField input[type=text],.formField input[type=email],.formField textarea,.formField select{width:100%;border:1px solid #99a08e;border-radius:7px;padding:11px 14px;background:var(--paper);color:var(--ink);font:inherit;min-height:48px}
+.formField textarea{min-height:110px;resize:vertical;line-height:1.5}
+.formField input:focus,.formField textarea:focus,.formField select:focus{outline:2px solid var(--olive);outline-offset:1px;background:var(--white)}
+.formField .picker{position:relative}
+.formField .input{background:var(--paper)}
+.formField .input:focus-within{background:var(--white)}
+.hpField{position:fixed;top:0;left:0;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+.uploadBox{position:relative;border:2px dashed #b9c0ae;border-radius:9px;padding:24px 18px;text-align:center;background:#faf8f2;transition:border-color .15s,background .15s}
+.uploadBox:hover,.uploadBox.over{border-color:var(--contrib);background:#fcf3eb}
+.uploadBox input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uploadBox p{margin:0 0 4px;color:var(--forest)}
+.fileQueue{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px}
+.fileQueue li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:.93rem}
+.fileQueue li.fileTotal{border:0;background:transparent;padding:2px 4px;justify-content:flex-end}
+.fileQueue li span{min-width:0;overflow-wrap:anywhere}
+.formActions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:4px}
+.formHint{color:var(--grey);font-size:.92rem}
+.formStatus{padding:16px 18px;border-radius:8px;font-size:.98rem;line-height:1.5}
+.formStatus p{margin:0 0 10px}
+.formStatus p:last-child{margin-bottom:0}
+.formStatus.ok{background:#edf7f0;border:1px solid #96c7a7;color:#17472b}
+.formStatus.err{background:#fdf0ec;border:1px solid #e0a591;color:#7a2712}
+.contribAside{display:grid;gap:18px}
+.contribGuide{padding:22px;border:1px solid var(--line);border-radius:10px;background:#faf7f0}
+.contribGuide h3{font-size:1.45rem;margin-bottom:12px}
+.contribGuide ol{margin:0 0 16px;padding-inline-start:20px;display:grid;gap:10px;color:#353d31;font-size:.96rem;line-height:1.5}
+.contribGuide p{font-size:.95rem;line-height:1.5;color:#353d31;margin-bottom:10px}
+.contribGuide p:last-child{margin-bottom:0}
+.legendSample{padding:10px 14px;border-radius:7px;background:var(--white);border:1px solid #e4cdb9;display:inline-flex}
+.directMail{color:var(--forest);font-weight:600;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.personContribAction{margin-top:16px}
+
+@media(max-width:900px){
+ .contribLayout{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .formGrid{grid-template-columns:1fr}
+ .contribBanner{flex-direction:column;align-items:flex-start}
+}

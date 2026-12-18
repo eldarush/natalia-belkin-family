@@ -20,13 +20,13 @@ function storyPage(n){
  if(!r){storiesPage();return}
  const next=idxStories.filter(i=>i!==+n&&R[i].ids.some(k=>r.ids.includes(k))).sort((a,b)=>R[b].ids.filter(k=>r.ids.includes(k)).length-R[a].ids.filter(k=>r.ids.includes(k)).length).slice(0,3)
  const pic=M[r.pic],ratio=pic?pic.w/pic.height:1
- main.innerHTML=`${back('stories','Все истории')}<article class="storyintro ${pic?'':'solo'}"><div><small>${provenance(r.origin)}${html(r.confidence)}</small><h1>${html(r.title)}</h1><div class="prose">${r.summary.split('\n').map(t=>`<p>${html(t)}</p>`).join('')}</div></div>${pic?`<figure class="${ratio<.9?'vertical':''}">${viewPhoto(r.pic,pic.caption,'','',true)}<figcaption>${html(mediaText(r.pic))}</figcaption></figure>`:''}</article>
+ main.innerHTML=`${back('stories','Все истории')}<article class="storyintro ${pic?'':'solo'}"><div><small>${provenance(r.origin)}${html(r.confidence)}</small><h1>${html(r.title)}</h1>${storyContributionBlock(r)}<div class="prose">${r.summary.split('\n').map(t=>`<p>${html(t)}</p>`).join('')}</div><div class="personContribAction">${contributeActionLink('story='+n)}</div></div>${pic?`<figure class="${ratio<.9?'vertical':''}">${viewPhoto(r.pic,pic.caption,'','',true)}<figcaption>${html(mediaText(r.pic))}</figcaption></figure>`:''}</article>
  ${r.sources.length?section('Свидетельства и публикации',`<div class="sourcelist">${r.sources.map(sourceUrl).join('')}</div>`):''}
  ${section('Семейные документы',docList(r.docs))}${section('Люди этой истории',r.ids.length?profiles(r.ids):'')}${section('Связанные истории',stories(next))}`
 }
 function sourcesPage(){
  main.innerHTML=pageTitle('Источники','Рукописи из семейных папок, метрические книги, архивные записи и публикации.','<div class="actions">'+btn('folders','Папки','book','secondary')+btn('about','О собрании','','secondary')+'</div>')+
- `<div class="tabs"><button data-tab="external">Внешние · ${extSources.length}</button><button data-tab="local">Семейные · ${txts.length}</button><button data-tab="trees">MyHeritage</button></div><div id="filterSource" class="filters">${field('sq','Название, фамилия или архив',params.get('q')||'')}</div><div id="sourceRows"></div>`
+ `<div class="tabs"><button data-tab="external">Внешние · ${extSources.length}</button><button data-tab="local">Семейные · ${txts.length}</button><button data-tab="contributions">${provenance(4)}Дополнения родных · ${getContributions().length}</button><button data-tab="trees">MyHeritage</button></div><div id="filterSource" class="filters">${field('sq','Название, фамилия или архив',params.get('q')||'')}</div><div id="sourceRows"></div>`
  let tab=params.get('tab')||'external'
  const render=()=>{
   const q=$('#sq').value
@@ -38,6 +38,8 @@ function sourcesPage(){
   }else if(tab==='local'){
    const arr=txts.filter(n=>matches(norm([T[n],B[n]?.desc,...(B[n]?.ids||[]).map(k=>cacheNames[k])].join(' ')),q))
    $('#sourceRows').innerHTML=arr.length?`<div class="sourcelist">${arr.map(n=>`<div class="sourceIndex"><a href="#source/${n}"><strong>${provenance(1)}${html(T[n])}</strong></a>${B[n]?`<a href="#read/${n}" class="sourceStory">Читать ${icon('right',15)}</a>`:''}</div>`).join('')}</div>`:empty()
+  }else if(tab==='contributions'){
+   $('#sourceRows').innerHTML=contributionsTabHtml(q)
   }else{
    $('#sourceRows').innerHTML='<div class="prose"><p>Архив сохранил 115 версий трёх семейных проектов. <a href="#folders?kind=version">Посмотреть все сохранения</a></p><p> У одного человека может быть несколько номеров, если его включили в разные родословные. Номера из каждого проекта сохранились в карточке.</p></div>'+[['M','Моя семья','MyFamily'],['D','Данциги','Danzigi'],['Y','Юдины','Youdins']].map(([key,title,orig])=>{
     const pool=ids.filter(k=>P[k].refs.some(v=>v.startsWith(key)))
@@ -61,7 +63,7 @@ function searchPage(){
  function render(){
   const q=$('#search').value.trim()
   replaceQuery({q});$('#passages').innerHTML=''
-  if(!q){$('#found').innerHTML=section('Часто встречаются в архиве',profiles(['M76','M77','M73','M74','M66','M68','M4','M5']))+section('Открыть раздел',`<div class="browse">${[['people','Все люди'],['tree/M76/all','Всё древо'],['folders','Папки'],['stories','Истории семьи'],['timeline','Хроника'],['albums','Альбомы'],['library','Читальня'],['sources','Источники']].map(([u,t])=>btn(u,t,'','secondary')).join('')}</div>`);return}
+  if(!q){$('#found').innerHTML=section('Часто встречаются в архиве',profiles(['M76','M77','M73','M74','M66','M68','M4','M5']))+section('Открыть раздел',`<div class="browse">${[['people','Все люди'],['tree/M76/all','Всё древо'],['folders','Папки'],['stories','Истории семьи'],['timeline','Хроника'],['albums','Альбомы'],['library','Читальня'],['sources','Источники'],['contribute','Дополнить архив']].map(([u,t])=>btn(u,t,'','secondary')).join('')}</div>`);return}
   const results=findNames(q),arts=searchStories(q),books=O.filter(n=>matches(norm([B[n].title,B[n].author,B[n].desc].join(' ')),q))
   const hs=Object.keys(M).filter(h=>matches(norm(mediaText(h)),q))
   const group=(title,rows,content,url)=>rows.length?section(`${title} · ${rows.length}`,content,rows.length>6?'Показать все':'',url+'?q='+encodeURIComponent(q)):''

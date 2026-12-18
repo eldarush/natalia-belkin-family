@@ -35,7 +35,7 @@ const directionLabel=(from,k)=>graph[from].find(e=>e.k===k)?.t
 function edgeSources(e){
  if(!e)return ''
  const line=ref=>ref===e.divorceRef&&e.divorceLine?'/'+e.divorceLine:ref===e.separationRef&&e.separationLine?'/'+e.separationLine:ref===e.dateRef&&e.dateLine?'/'+e.dateLine:''
- return list(e.sources.map(ref=>ref.startsWith('s')?`<a href="#story/${ref.slice(1)}">${provenance(R[+ref.slice(1)].origin)}${html(R[+ref.slice(1)].title)}</a>`:ref.startsWith('d')?`<a href="#${B[ref.slice(1)]?'read':'source'}/${ref.slice(1)}${line(ref)}">${provenance(1)}${html(T[ref.slice(1)])}</a>`:`<a href="#register/${ref}">${provenance(1)}MyHeritage · ${['','משפחה','משפחת דנציג','משפחת יודין'][' MDY'.indexOf(ref[0])]||''} · ${ref.slice(1)}</a>`))
+ return list(e.sources.map(ref=>ref.startsWith('s')?`<a href="#story/${ref.slice(1)}">${provenance(R[+ref.slice(1)].origin)}${html(R[+ref.slice(1)].title)}</a>`:ref.startsWith('c')||ref.startsWith('C')?contributionEdgeLink(ref):ref.startsWith('d')?`<a href="#${B[ref.slice(1)]?'read':'source'}/${ref.slice(1)}${line(ref)}">${provenance(1)}${html(T[ref.slice(1)])}</a>`:`<a href="#register/${ref}">${provenance(1)}MyHeritage · ${['','משפחה','משפחת דנציג','משפחת יודין'][' MDY'.indexOf(ref[0])]||''} · ${ref.slice(1)}</a>`))
 }
 function finder(code,ph,current,handler){
  const input=$('#'+code),box=$('#'+code+'Res')
@@ -134,7 +134,7 @@ function layoutTree(root,mode,depth){
  }
  let l=Math.min(...nodes.map(n=>n.x))-w/2-margin,u=Math.min(...nodes.map(n=>n.y))-h/2-margin
  let width=Math.max(...nodes.map(n=>n.x))+w/2+margin-l,height=Math.max(...nodes.map(n=>n.y))+h/2+margin-u
- const svg=`<svg class="edges" viewBox="${l} ${u} ${width} ${height}" width="${width}" height="${height}" aria-hidden="true">${list(lines.map(v=>`<path class="${v.type}" data-origin="${v.origin}" d="${v.d}"/>${v.origin===3?`<path class="mixed ${v.type}" data-origin="3" d="${v.d}"/>`:''}`))}</svg>`
+ const svg=`<svg class="edges" viewBox="${l} ${u} ${width} ${height}" width="${width}" height="${height}" aria-hidden="true">${list(lines.map(v=>`<path class="${v.type}" data-origin="${v.origin}" d="${v.d}"/>${[3,5,6,7].includes(v.origin)?`<path class="mixed ${v.type}" data-origin="${v.origin}" d="${v.d}"/>`:''}`))}</svg>`
  let cards=nodes.map(({x,y,k})=>{
   let label=simple(name(k)),words=label.split(' '),surname=words.length>1?words.pop()+' ':'',rest=words.join(' ')
   if(compact&&label.length>18&&words.length>1)rest=words[0]

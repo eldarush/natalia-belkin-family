@@ -27,7 +27,7 @@ small,.muted,.count,.resultCount{color:var(--grey);font-size:.92rem;line-height:
 .brand{display:flex;align-items:center;gap:12px;font-size:clamp(26px,2.15vw,37px);letter-spacing:-.028em;white-space:nowrap}
 .brand img{width:clamp(50px,4.5vw,78px)}
 #menu,.searchLink,.back,.more,.textbtn,.actions,.ib,.muted,.primary,.secondary,.simple,.browse{display:flex;align-items:center;gap:10px}
-#menu{gap:clamp(16px,2.4vw,46px)}
+#menu{gap:clamp(12px,1.8vw,34px)}
 #menu a,.searchLink{position:relative;font-size:clamp(16px,1.24vw,21px);line-height:2.3;white-space:nowrap}
 #menu a[aria-current],.searchLink[aria-current]{color:var(--forest);font-weight:600}
 #menu a[aria-current]::after,#menu a:hover::after{content:"";position:absolute;bottom:-.35em;height:2px;left:0;right:0;background:var(--forest)}

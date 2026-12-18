@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+/**
+ * Validates the integrity and trilingual parity of the Natalia Belkin family archive.
+ * Zero external dependencies — runs on Node 18+.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import vm from 'node:vm'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const EDITIONS = [
+ { lang: 'ru', file: path.join(ROOT, 'data.js') },
+ { lang: 'en', file: path.join(ROOT, 'en', 'data.js') },
+ { lang: 'he', file: path.join(ROOT, 'he', 'data.js') },
+]
+const VALID_KINDS = new Set(['correction', 'document', 'addition', 'note'])
+const SAFE_FILE_EXT = /\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
+
+export function loadArchive(filePath) {
+ const raw = fs.readFileSync(filePath, 'utf8')
+ const trimmed = raw.trim()
+ if (!trimmed.startsWith('window.ARCHIVE=') || !trimmed.endsWith(';')) {
+  throw new Error(`${filePath}: expected "window.ARCHIVE=<json>;" format`)
+ }
+ return JSON.parse(trimmed.slice('window.ARCHIVE='.length, -1))
+}
+
+export function validateArchives(archivesByLang, rootDir = ROOT) {
+ const errors = []
+ const warnings = []
+ const langs = Object.keys(archivesByLang)
+ const base = archivesByLang.ru
+ if (!base) {
+  errors.push('Missing ru archive')
+  return { errors, warnings }
+ }
+
+ const basePeople = Object.keys(base.people || {}).sort()
+ const baseMedia = Object.keys(base.media || {}).sort()
+ const baseEdgesCount = (base.edges || []).length
+ const baseStoriesCount = (base.stories || []).length
+ const baseContribs = Array.isArray(base.contributions) ? base.contributions : []
+
+ // 1. Trilingual structural parity
+ for (const lang of langs) {
+  const data = archivesByLang[lang]
+  const peopleIds = Object.keys(data.people || {}).sort()
+  if (peopleIds.length !== basePeople.length || peopleIds.some((id, i) => id !== basePeople[i])) {
+   errors.push(`[${lang}] people IDs do not match ru (${peopleIds.length} vs ${basePeople.length})`)
+  }
+  const mediaIds = Object.keys(data.media || {}).sort()
+  if (mediaIds.length !== baseMedia.length || mediaIds.some((id, i) => id !== baseMedia[i])) {
+   errors.push(`[${lang}] media hashes do not match ru (${mediaIds.length} vs ${baseMedia.length})`)
+  }
+  if ((data.edges || []).length !== baseEdgesCount) {
+   errors.push(`[${lang}] edge count mismatch (${(data.edges || []).length} vs ${baseEdgesCount})`)
+  }
+  if ((data.stories || []).length !== baseStoriesCount) {
+   errors.push(`[${lang}] story count mismatch (${(data.stories || []).length} vs ${baseStoriesCount})`)
+  }
+  const contribs = Array.isArray(data.contributions) ? data.contributions : []
+  if (contribs.length !== baseContribs.length) {
+   errors.push(`[${lang}] contributions count mismatch (${contribs.length} vs ${baseContribs.length})`)
+  } else {
+   for (let i = 0; i < contribs.length; i++) {
+    if (contribs[i].id !== baseContribs[i].id) {
+     errors.push(`[${lang}] contribution index ${i} id mismatch (${contribs[i].id} vs ${baseContribs[i].id})`)
+    }
+   }
+  }
+ }
+
+ // 2. Validate every edition's internal references, bitmasks, and files
+ const isOrigin = n => Number.isInteger(n) && n >= 0 && n <= 7
+ for (const lang of langs) {
+  const data = archivesByLang[lang]
+  const contribs = Array.isArray(data.contributions) ? data.contributions : []
+  const contribSet = new Set()
+
+  for (const c of contribs) {
+   if (!c.id || !/^C\d+$/.test(c.id)) errors.push(`[${lang}] invalid contribution id: ${c.id}`)
+   if (contribSet.has(c.id)) errors.push(`[${lang}] duplicate contribution id: ${c.id}`)
+   contribSet.add(c.id)
+   if (!c.author || !String(c.author).trim()) errors.push(`[${lang}] contribution ${c.id} missing author`)
+   if (!c.date || !/^\d{4}-\d{2}-\d{2}$/.test(c.date)) errors.push(`[${lang}] contribution ${c.id} invalid date: ${c.date}`)
+   if (!VALID_KINDS.has(c.kind)) errors.push(`[${lang}] contribution ${c.id} invalid kind: ${c.kind}`)
+   if (!c.summary || !String(c.summary).trim()) errors.push(`[${lang}] contribution ${c.id} missing summary`)
+
+   for (const pid of c.ids || []) {
+    if (!data.people[pid]) errors.push(`[${lang}] contribution ${c.id} references unknown person ${pid}`)
+   }
+   for (const mh of c.media || []) {
+    if (!data.media[mh]) errors.push(`[${lang}] contribution ${c.id} references unknown media ${mh}`)
+   }
+   for (const si of c.stories || []) {
+    if (!data.stories[si]) errors.push(`[${lang}] contribution ${c.id} references unknown story ${si}`)
+   }
+   for (const src of c.sources || []) {
+    if (src.file && !/^https?:\/\//i.test(src.file)) {
+     if (src.file.includes('..') || path.isAbsolute(src.file) || !src.file.startsWith('contributions/')) {
+      errors.push(`[${lang}] contribution ${c.id} unsafe source file path: ${src.file}`)
+     } else if (!SAFE_FILE_EXT.test(src.file)) {
+      errors.push(`[${lang}] contribution ${c.id} disallowed source file extension: ${src.file}`)
+     } else {
+      const full = path.join(rootDir, src.file)
+      if (!fs.existsSync(full)) errors.push(`[${lang}] contribution ${c.id} missing file on disk: ${src.file}`)
+     }
+    }
+   }
+  }
+
+  for (const [pid, p] of Object.entries(data.people || {})) {
+   if (!isOrigin(p.origin)) errors.push(`[${lang}] person ${pid} invalid origin: ${p.origin}`)
+   for (const [fk, fv] of Object.entries(p.origins || {})) {
+    if (!isOrigin(fv)) errors.push(`[${lang}] person ${pid} invalid origins.${fk}: ${fv}`)
+   }
+   for (const [fk, cid] of Object.entries(p.addedBy || {})) {
+    if (!contribSet.has(cid)) errors.push(`[${lang}] person ${pid} addedBy.${fk} references missing contribution ${cid}`)
+   }
+   for (const cid of p.contributions || []) {
+    if (!contribSet.has(cid)) errors.push(`[${lang}] person ${pid} contributions references missing ${cid}`)
+   }
+   if ((p.notes || []).length !== (p.noteLinks || []).length) {
+    errors.push(`[${lang}] person ${pid} notes/noteLinks length mismatch`)
+   }
+   for (let i = 0; i < (p.noteLinks || []).length; i++) {
+    const link = p.noteLinks[i]
+    if (!isOrigin(link[0])) errors.push(`[${lang}] person ${pid} noteLinks[${i}] invalid origin: ${link[0]}`)
+    for (const cid of link[3] || []) {
+     if (!contribSet.has(cid)) errors.push(`[${lang}] person ${pid} noteLinks[${i}] references missing contribution ${cid}`)
+    }
+   }
+  }
+
+  for (let i = 0; i < (data.edges || []).length; i++) {
+   const e = data.edges[i]
+   if (!data.people[e.a] || !data.people[e.b]) errors.push(`[${lang}] edge ${i} unknown endpoint ${e.a}->${e.b}`)
+   if (!isOrigin(e.origin)) errors.push(`[${lang}] edge ${i} invalid origin: ${e.origin}`)
+   for (const ref of e.sources || []) {
+    if (/^[cC]\d+$/.test(ref) && !contribSet.has(ref.toUpperCase())) {
+     errors.push(`[${lang}] edge ${i} references missing contribution ${ref}`)
+    }
+   }
+  }
+
+  for (const [h, m] of Object.entries(data.media || {})) {
+   if (!isOrigin(m.origin)) errors.push(`[${lang}] media ${h} invalid origin: ${m.origin}`)
+   if (m.contrib && !contribSet.has(m.contrib)) errors.push(`[${lang}] media ${h} references missing contribution ${m.contrib}`)
+   if (lang === 'ru') {
+    const imgFile = path.join(rootDir, 'i', `${h}.webp`)
+    if (!fs.existsSync(imgFile)) errors.push(`Missing media file on disk: i/${h}.webp`)
+   }
+  }
+
+  for (let i = 0; i < (data.stories || []).length; i++) {
+   const r = data.stories[i]
+   if (!isOrigin(r.origin)) errors.push(`[${lang}] story ${i} invalid origin: ${r.origin}`)
+   if (r.contrib && !contribSet.has(r.contrib)) errors.push(`[${lang}] story ${i} references missing contribution ${r.contrib}`)
+  }
+ }
+
+ // 3. JS syntax check across site scripts
+ const jsFiles = [
+  'origin.js', 'contribute.js', 'language.js',
+  'archive.js', 'main.js', 'sources.js', 'tree.js', 'atlas.js', 'collections.js', 'biography.js',
+  'en/archive.js', 'en/main.js', 'en/sources.js', 'en/tree.js', 'en/atlas.js', 'en/collections.js', 'en/biography.js',
+  'he/archive.js', 'he/main.js', 'he/sources.js', 'he/tree.js', 'he/atlas.js', 'he/collections.js', 'he/biography.js',
+ ]
+ for (const rel of jsFiles) {
+  const full = path.join(rootDir, rel)
+  if (!fs.existsSync(full)) {
+   errors.push(`Missing script: ${rel}`)
+   continue
+  }
+  try {
+   new vm.Script(fs.readFileSync(full, 'utf8'), { filename: rel })
+  } catch (err) {
+   errors.push(`Syntax error in ${rel}: ${err.message}`)
+  }
+ }
+
+ return { errors, warnings }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+ const archives = {}
+ for (const ed of EDITIONS) {
+  archives[ed.lang] = loadArchive(ed.file)
+ }
+ const { errors, warnings } = validateArchives(archives, ROOT)
+ for (const w of warnings) console.warn('WARN:', w)
+ if (errors.length) {
+  for (const e of errors) console.error('ERROR:', e)
+  console.error(`\nValidation FAILED with ${errors.length} error(s).`)
+  process.exit(1)
+ }
+ const contribCount = (archives.ru.contributions || []).length
+ console.log(
+  `Validation PASSED: ${Object.keys(archives.ru.people).length} people, ` +
+  `${archives.ru.edges.length} edges, ${Object.keys(archives.ru.media).length} media, ` +
+  `${archives.ru.stories.length} stories, ${contribCount} contributions across RU/EN/HE.`
+ )
+}

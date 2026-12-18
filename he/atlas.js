@@ -100,7 +100,7 @@ function completeTree(root){
     c.restore();return
    }
    c.beginPath();c.roundRect(-bw/2,-bh/2,bw,bh,7)
-   c.fillStyle=hot?(P[k].origin===2?'#164167':'#17412e'):nearby?'#edf2e7':'#fffefb';c.fill()
+   c.fillStyle=hot?hotNodeFill(P[k].origin):nearby?'#edf2e7':'#fffefb';c.fill()
    c.strokeStyle=dualPaint(c,P[k].origin,-bw/2,0,bw/2,0);c.lineWidth=hot?3:1.7;c.stroke()
    const photo=P[k].photos[0],has=!!(photo&&close)
    const rad=Math.min(23,bh*.26),side=has?rad*2+9:0

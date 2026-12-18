@@ -20,13 +20,13 @@ function storyPage(n){
  if(!r){storiesPage();return}
  const next=idxStories.filter(i=>i!==+n&&R[i].ids.some(k=>r.ids.includes(k))).sort((a,b)=>R[b].ids.filter(k=>r.ids.includes(k)).length-R[a].ids.filter(k=>r.ids.includes(k)).length).slice(0,3)
  const pic=M[r.pic],ratio=pic?pic.w/pic.height:1
- main.innerHTML=`${back('stories','All stories')}<article class="storyintro ${pic?'':'solo'}"><div><small>${provenance(r.origin)}${html(r.confidence)}</small><h1>${html(r.title)}</h1><div class="prose">${r.summary.split('\n').map(t=>`<p>${html(t)}</p>`).join('')}</div></div>${pic?`<figure class="${ratio<.9?'vertical':''}">${viewPhoto(r.pic,pic.caption,'','',true)}<figcaption>${html(mediaText(r.pic))}</figcaption></figure>`:''}</article>
+ main.innerHTML=`${back('stories','All stories')}<article class="storyintro ${pic?'':'solo'}"><div><small>${provenance(r.origin)}${html(r.confidence)}</small><h1>${html(r.title)}</h1>${storyContributionBlock(r)}<div class="prose">${r.summary.split('\n').map(t=>`<p>${html(t)}</p>`).join('')}</div><div class="personContribAction">${contributeActionLink('story='+n)}</div></div>${pic?`<figure class="${ratio<.9?'vertical':''}">${viewPhoto(r.pic,pic.caption,'','',true)}<figcaption>${html(mediaText(r.pic))}</figcaption></figure>`:''}</article>
  ${r.sources.length?section('Records and publications',`<div class="sourcelist">${r.sources.map(sourceUrl).join('')}</div>`):''}
  ${section('Family documents',docList(r.docs))}${section('People in this story',r.ids.length?profiles(r.ids):'')}${section('Related stories',stories(next))}`
 }
 function sourcesPage(){
  main.innerHTML=pageTitle('Sources','Family manuscripts, vital registers, archival records and publications.','<div class="actions">'+btn('folders','Folders','book','secondary')+btn('about','About the collection','','secondary')+'</div>')+
- `<div class="tabs"><button data-tab="external">External · ${extSources.length}</button><button data-tab="local">Family · ${txts.length}</button><button data-tab="trees">MyHeritage</button></div><div id="filterSource" class="filters">${field('sq','Title, surname or archive',params.get('q')||'')}</div><div id="sourceRows"></div>`
+ `<div class="tabs"><button data-tab="external">External · ${extSources.length}</button><button data-tab="local">Family · ${txts.length}</button><button data-tab="contributions">${provenance(4)}Family contributions · ${getContributions().length}</button><button data-tab="trees">MyHeritage</button></div><div id="filterSource" class="filters">${field('sq','Title, surname or archive',params.get('q')||'')}</div><div id="sourceRows"></div>`
  let tab=params.get('tab')||'external'
  const render=()=>{
   const q=$('#sq').value
@@ -38,6 +38,8 @@ function sourcesPage(){
   }else if(tab==='local'){
    const arr=txts.filter(n=>matches(norm([T[n],B[n]?.desc,...(B[n]?.ids||[]).map(k=>cacheNames[k])].join(' ')),q))
    $('#sourceRows').innerHTML=arr.length?`<div class="sourcelist">${arr.map(n=>`<div class="sourceIndex"><a href="#source/${n}"><strong>${provenance(1)}${html(T[n])}</strong></a>${B[n]?`<a href="#read/${n}" class="sourceStory">Read ${icon('right',15)}</a>`:''}</div>`).join('')}</div>`:empty()
+  }else if(tab==='contributions'){
+   $('#sourceRows').innerHTML=contributionsTabHtml(q)
   }else{
    $('#sourceRows').innerHTML='<div class="prose"><p>The archive preserves 115 versions of three family projects. <a href="#folders?kind=version">See all versions</a></p><p> The same person may have a different number in each tree. Their profile preserves each original reference.</p></div>'+[['M','My family','MyFamily'],['D','The Danzigs','Danzigi'],['Y','The Yudin family','Youdins']].map(([key,title,orig])=>{
     const pool=ids.filter(k=>P[k].refs.some(v=>v.startsWith(key)))
@@ -61,7 +63,7 @@ function searchPage(){
  function render(){
   const q=$('#search').value.trim()
   replaceQuery({q});$('#passages').innerHTML=''
-  if(!q){$('#found').innerHTML=section('Often mentioned in the archive',profiles(['M76','M77','M73','M74','M66','M68','M4','M5']))+section('Browse by section',`<div class="browse">${[['people','Everyone'],['tree/M76/all','Full tree'],['folders','Folders'],['stories','Family stories'],['timeline','Timeline'],['albums','Albums'],['library','Library'],['sources','Sources']].map(([u,t])=>btn(u,t,'','secondary')).join('')}</div>`);return}
+  if(!q){$('#found').innerHTML=section('Often mentioned in the archive',profiles(['M76','M77','M73','M74','M66','M68','M4','M5']))+section('Browse by section',`<div class="browse">${[['people','Everyone'],['tree/M76/all','Full tree'],['folders','Folders'],['stories','Family stories'],['timeline','Timeline'],['albums','Albums'],['library','Library'],['sources','Sources'],['contribute','Contribute']].map(([u,t])=>btn(u,t,'','secondary')).join('')}</div>`);return}
   const results=findNames(q),arts=searchStories(q),books=O.filter(n=>matches(norm([B[n].title,B[n].author,B[n].desc].join(' ')),q))
   const hs=Object.keys(M).filter(h=>matches(norm(mediaText(h)),q))
   const group=(title,rows,content,url)=>rows.length?section(`${title} · ${rows.length}`,content,rows.length>6?'Show all':'',url+'?q='+encodeURIComponent(q)):''

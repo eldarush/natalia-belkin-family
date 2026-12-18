@@ -23,7 +23,7 @@ let currentSet=[],currentPhoto=0,scale=1,origin=''
 function showPhoto(h,set=''){
  if(!M[h])return
  const [group,id]=set.split('/')
- let hs=group==='file'&&files[+id]?.gallery?files[+id].gallery:group==='person'&&P[id]?[...P[id].photos,...P[id].related||[]]:group==='home'?[F.building,F.couple,F.museum,F.lab]:group==='slides'?[F.hero,F.sisters,F.chile]:A.find(a=>a.slug===(id||M[h].albums[0]))?.rows||[h]
+ let hs=group==='file'&&files[+id]?.gallery?files[+id].gallery:group==='contrib'&&contributionById(id)?.media?contributionById(id).media:group==='person'&&P[id]?[...P[id].photos,...P[id].related||[]]:group==='home'?[F.building,F.couple,F.museum,F.lab]:group==='slides'?[F.hero,F.sisters,F.chile]:A.find(a=>a.slug===(id||M[h].albums[0]))?.rows||[h]
  origin=set;currentSet=uniq(hs.includes(h)?hs:[h,...hs]);currentPhoto=currentSet.indexOf(h)
  if(!viewer.open)viewer.showModal()
  document.body.classList.add('locked')
@@ -36,7 +36,7 @@ function photoSlide(delta){
  const st=R.findIndex(r=>r.pic===h)
  viewer.innerHTML=`<div class="lightTop"><span>${currentPhoto+1} / ${currentSet.length}</span><div>${button('smaller','sub','Zoom out')}${button('original','fit','Fit to window')}${button('larger','add','Zoom in')}${button('close','close','Close')}</div></div>
  <div class="lightStage">${currentSet.length>1?button('prev','left','Previous photo'):''}<div class="lightImage" tabindex="0">${img(h,m.caption,'',true)}</div>${currentSet.length>1?button('next','right','Next photo'):''}</div>
- <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2><div>${m.mini?'<span>Recovered thumbnail</span>':''}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Archival record${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">In folder ${html(m.original||'')}</a>`:''}${st>=0?`<a href="#story/${st}">The story behind the photo</a>`:''}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${m.ids.map(k=>`<a href="#person/${k}">${html(name(k))}</a>`).join('')}${m.docs.filter(n=>B[n]).map(n=>`<a href="#read/${n}">${html(T[n])}</a>`).join('')}</div></div>`
+ <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2><div>${m.mini?'<span>Recovered thumbnail</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Archival record${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">In folder ${html(m.original||'')}</a>`:''}${st>=0?`<a href="#story/${st}">The story behind the photo</a>`:''}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${m.ids.map(k=>`<a href="#person/${k}">${html(name(k))}</a>`).join('')}${m.docs.filter(n=>B[n]).map(n=>`<a href="#read/${n}">${html(T[n])}</a>`).join('')}</div></div>`
  if(delta)$('#viewer [data-act="'+(delta>0?'next':'prev')+'"]')?.focus({preventScroll:true})
  else $('#viewer [data-act="close"]').focus({preventScroll:true})
  let x=0,y=0
