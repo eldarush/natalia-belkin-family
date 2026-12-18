@@ -40,17 +40,18 @@ This skill governs the automated daily review of submissions sent via the **Nata
 
 ## Step-by-Step Execution Procedure
 
-### Step 1: Identify Owner Email & Ensure Gmail Labels Exist
+### Step 1: Identify Owner Email & Ensure Gmail Folder Labels Exist
 1. Check `gmail readonly sendas` to get the connected account's email address for self-addressed review drafts (never hardcode personal emails in committed files).
-2. Check existing labels (`gmail readonly labels`) and create any missing tracking labels:
-   - `Archive-Processed` (green) — verified and published to the archive
-   - `Archive-Declined` (red) — flagged and declined (spam, malicious, inappropriate, private/NSFW, or demonstrably incorrect)
-   - `Archive-Needs-Review` (yellow) — genuine submission requiring manual confirmation or manual redaction
+2. Check existing labels (`gmail readonly labels`) and look up the IDs (creating any if missing) for the nested Gmail folder structure:
+   - `Natalia Belkin Archive` — main folder holding all FormSubmit emails for this site
+   - `Natalia Belkin Archive/Processed` (green) — verified and published to the archive
+   - `Natalia Belkin Archive/Declined` (red) — flagged and declined (spam, malicious, inappropriate, private/NSFW, or demonstrably incorrect)
+   - `Natalia Belkin Archive/Needs Review` (yellow) — genuine submission requiring manual confirmation or manual redaction
 
-### Step 2: Search for Unprocessed Submission Emails
-Run:
+### Step 2: Search for Unprocessed Submission Emails (Including Archived Folder Mail)
+Gmail search automatically searches both the `Natalia Belkin Archive` folder (even when emails skip the Inbox) and the Inbox. Run:
 ```bash
-gmail readonly search 'subject:(Natalia Belkin Archive) -label:Archive-Processed -label:Archive-Declined -label:Archive-Needs-Review' --max 20
+gmail readonly search 'subject:(Natalia Belkin Archive) -label:natalia-belkin-archive-processed -label:natalia-belkin-archive-declined -label:natalia-belkin-archive-needs-review' --max 20
 ```
 If 0 messages are found, report "No new unprocessed family archive submissions." and stop cleanly.
 
@@ -78,8 +79,8 @@ For each submission, perform a structured 4-point audit:
 2. **Archive Cross-Check**: Search `data.js` (`people`, `edges`, `stories`, `events`, `media`, `books`) for the mentioned people, dates, places, and relationships. Verify chronological and genealogical consistency.
 3. **External Cross-Check (when applicable)**: If the submission cites a historical archive, cemetery record, Yad Vashem page, vital register, or public fact, cross-check via web search / source inspection.
 4. **Decision**:
-   - **DECLINE**: Apply label `Archive-Declined` (`gmail mutate add-label <MSG_ID> <LABEL_ID>`), create a Gmail draft to yourself (`gmail mutate create-draft`) documenting why it was flagged & declined, and make ZERO repo changes for it.
-   - **NEEDS REVIEW**: Apply label `Archive-Needs-Review`, create a Gmail draft explaining the open question / needed redaction, and make ZERO repo changes for it.
+   - **DECLINE**: Add `Natalia Belkin Archive` + `Natalia Belkin Archive/Declined` labels and remove `INBOX` (`gmail mutate batch-modify "<MSG_ID>" --add-labels "<FOLDER_ID>,<DECLINED_ID>" --remove-labels "INBOX"`), create a Gmail draft to yourself (`gmail mutate create-draft`) documenting why it was flagged & declined, and make ZERO repo changes for it.
+   - **NEEDS REVIEW**: Add `Natalia Belkin Archive` + `Natalia Belkin Archive/Needs Review` labels and remove `INBOX` (`gmail mutate batch-modify "<MSG_ID>" --add-labels "<FOLDER_ID>,<REVIEW_ID>" --remove-labels "INBOX"`), create a Gmail draft explaining the open question / needed redaction, and make ZERO repo changes for it.
    - **APPROVE**: Proceed to Step 5.
 
 ### Step 5: Ingest Approved Submission (Trilingual + Attribution + Clean Sources)
@@ -117,5 +118,5 @@ For each approved submission:
    git commit -m "Add family contribution C<n> from <Author>"
    git push origin main
    ```
-3. Label the Gmail message `Archive-Processed` (`gmail mutate add-label <MSG_ID> <LABEL_ID>`).
+3. File the Gmail message in `Natalia Belkin Archive` + `Natalia Belkin Archive/Processed` and remove `INBOX` (`gmail mutate batch-modify "<MSG_ID>" --add-labels "<FOLDER_ID>,<PROCESSED_ID>" --remove-labels "INBOX"`).
 4. Create a brief summary draft to yourself (`gmail mutate create-draft`) detailing what was published, declined, or held for review.
