@@ -99,7 +99,7 @@ function home(){
 function peoplePage(){
  const selected=params.get('letter')||''
  const letters=uniq(ids.map(k=>familyName(k)[0].toUpperCase())).sort((a,b)=>a.localeCompare(b,'he'))
- const lineages=[['','כל הענפים'],['M86','אבות המשפחה של אלדר'],['M76','אבות המשפחה של נטליה'],['M77','אבות המשפחה של ישראל'],['M1','משפחת פרידמן'],['M5','משפחת ברמן'],['D1','משפחת דנציג'],['A1','משפחת אנדרייב'],['Y1','משפחת יודין'],['M16','משפחת ליפשיץ'],['M99','משפחת שוב'],['B1','משפחת רדומיסלסקי'],['AS1','משפחות אסלנבקוב ואסלנביילי']]
+ const lineages=[['','כל הענפים'],['M86','אבות המשפחה של אלדר'],['M76','אבות המשפחה של נטליה'],['M77','אבות המשפחה של ישראל'],['M1','משפחת פרידמן'],['M5','משפחת ברמן'],['D1','משפחת דנציג'],['A1','משפחת אנדרייב'],['Y1','משפחת יודין'],['M16','משפחת ליפשיץ'],['M99','משפחת שוב'],['B1','משפחת רדומיסלסקי'],['AS11','משפחות אסלנבקוב ואסלנביילי']]
  main.innerHTML=pageTitle('אנשים',`${namesCount(ids.length)} בארכיון המשפחתי. אפשר לחפש לפי שם משפחה, מקום, שנה או צורת כתיב נוספת.`)+`<div class="filters">${field('q','שם פרטי, שם משפחה, עיר או שנה',params.get('q')||'')}${select('branch','ענף במשפחה',lineages,params.get('branch'))}${originOptions()}<label class="check"><input type="checkbox" id="hasPhoto" ${params.get('photo')?'checked':''}> עם דיוקן</label></div>
  <div class="abc">${['',...letters].map(l=>`<button data-letter="${html(l)}" aria-pressed="${l===selected}">${l||'הכול'}</button>`).join('')}</div><div id="persons"></div>`
  let cur=selected,limit=60

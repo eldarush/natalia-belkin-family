@@ -99,7 +99,7 @@ function home(){
 function peoplePage(){
  const selected=params.get('letter')||''
  const letters=uniq(ids.map(k=>familyName(k)[0].toUpperCase())).sort((a,b)=>a.localeCompare(b,'ru'))
- const lineages=[['','Все ветви'],['M86','Предки Эльдара'],['M76','Предки Натальи'],['M77','Предки Израиля'],['M1','Фридманы'],['M5','Берманы'],['D1','Данциги'],['A1','Андреевы'],['Y1','Юдины'],['M16','Липшицы'],['M99','Шубы'],['B1','Радомысльские'],['AS1','Асланбековы и Асланбейли']]
+ const lineages=[['','Все ветви'],['M86','Предки Эльдара'],['M76','Предки Натальи'],['M77','Предки Израиля'],['M1','Фридманы'],['M5','Берманы'],['D1','Данциги'],['A1','Андреевы'],['Y1','Юдины'],['M16','Липшицы'],['M99','Шубы'],['B1','Радомысльские'],['AS11','Асланбековы и Асланбейли']]
  main.innerHTML=pageTitle('Люди',`${namesCount(ids.length)} в семейном архиве. Ищите по фамилии, месту, году или варианту имени.`)+`<div class="filters">${field('q','Имя, фамилия, город, год',params.get('q')||'')}${select('branch','Ветвь семьи',lineages,params.get('branch'))}${originOptions()}<label class="check"><input type="checkbox" id="hasPhoto" ${params.get('photo')?'checked':''}> С портретом</label></div>
  <div class="abc">${['',...letters].map(l=>`<button data-letter="${html(l)}" aria-pressed="${l===selected}">${l||'Все'}</button>`).join('')}</div><div id="persons"></div>`
  let cur=selected,limit=60
