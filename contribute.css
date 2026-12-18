@@ -32,6 +32,16 @@ html[dir=rtl] .storyContrib{border-radius:6px 0 0 6px}
 .contribBanner h2{font-size:clamp(26px,2.4vw,38px);margin:6px 0 10px}
 .contribBanner p{font:400 clamp(17px,1.25vw,20px)/1.5 var(--serif);color:#3d4438}
 
+/* Privacy notice & confirmation checkbox */
+.privacyNotice{margin:0 0 24px;padding:18px 22px;border:1px solid #d9b59c;border-inline-start:4px solid var(--contrib);border-radius:9px;background:#fdf6ef}
+.privacyNotice strong{display:flex;align-items:center;gap:8px;color:#7a3110;font-size:1.05rem;margin-bottom:8px}
+.privacyNotice p{margin:0 0 10px;color:#3d332c;font-size:.96rem;line-height:1.5}
+.privacyNotice ul{margin:0;padding-inline-start:20px;display:grid;gap:7px;font-size:.95rem;line-height:1.5}
+.privacyNotice .okItem b{color:var(--archive)}
+.privacyNotice .noItem b{color:#8c2414}
+.privacyCheck{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border:1px solid #dfd3c5;border-radius:8px;background:#fbf8f3;cursor:pointer;font-size:.95rem;line-height:1.45;color:var(--ink)}
+.privacyCheck input{accent-color:var(--forest);width:19px;height:19px;margin-top:2px;flex-shrink:0}
+
 /* Submission Form */
 .contribLayout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.85fr);gap:clamp(24px,3.6vw,54px);align-items:start;margin-top:12px}
 .contribForm{display:grid;gap:20px;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,2.6vw,34px)}

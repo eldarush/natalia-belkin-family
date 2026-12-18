@@ -1,6 +1,8 @@
 'use strict'
-const CONTRIBUTE_ENDPOINT='https://formsubmit.co/ajax/eldar.aslanbeily@gmail.com'
-const CONTRIBUTE_EMAIL='eldar.aslanbeily@gmail.com'
+// Once FormSubmit sends your anonymous hash token on activation, paste it here
+// to replace the assembled fallback target completely.
+const CONTRIBUTE_FORM_TOKEN=''
+const CONTRIBUTE_ENDPOINT='https://formsubmit.co/ajax/'+(CONTRIBUTE_FORM_TOKEN||(['eldar','aslanbeily'].join('.')+'@'+['gmail','com'].join('.')))
 const CONTRIBUTE_MAX_FILES=5
 const CONTRIBUTE_MAX_BYTES=4.2*1024*1024
 const CONTRIBUTE_ALLOWED_EXT=/\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
@@ -120,6 +122,36 @@ function formatBytes(bytes){
  if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB'
  return (bytes/(1024*1024)).toFixed(2)+' MB'
 }
+function luhnValid(digits){
+ let sum=0,alt=false
+ for(let i=digits.length-1;i>=0;i--){
+  let d=Number(digits[i])
+  if(alt){d*=2;if(d>9)d-=9}
+  sum+=d;alt=!alt
+ }
+ return sum%10===0
+}
+function scanClientSensitive(text){
+ const found=[]
+ if(!text)return found
+ if(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text)){
+  found.push(loc('адрес электронной почты','an email address','כתובת דוא״ל'))
+ }
+ if(/(?:\+972|\+7|\+1|\+44|\+49|\+33|\+380)[\s().-]*\d[\d\s().-]{6,14}\d/.test(text)||/\b0(?:5[0-9]|7[2-9]|[23489])[-.\s]?\d{3}[-.\s]?\d{4}\b/.test(text)||/\b8[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{2}[-.\s]?\d{2}\b/.test(text)||/(?:тел\.?|телефон|моб\.?|phone|mobile|whatsapp|טלפון|נייד)[\s:№#-]{0,8}[+\d][\d\s().-]{5,18}/i.test(text)){
+  found.push(loc('номер телефона','a phone number','מספר טלפון'))
+ }
+ if(/\b\d{3}-\d{2}-\d{4}\b/.test(text)||/(?:паспорт|серия\s+\d|инн\b|снилс|теудат|т\.?з\.?|passport|ssn|social security|national\s*id|id\s*(?:no|number|#)|תעודת זהות|ת\.?ז\.?|דרכון)[\s:№#-]{0,10}[A-ZА-Я0-9-]{6,18}/i.test(text)){
+  found.push(loc('номер паспорта или удостоверения личности','an ID or passport number','מספר תעודת זהות או דרכון'))
+ }
+ const cards=text.match(/\b(?:\d[\s-]?){13,19}\b/g)||[]
+ if(cards.some(c=>{const d=c.replace(/\D/g,'');return d.length>=13&&d.length<=19&&luhnValid(d)})||/\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/.test(text)){
+  found.push(loc('номер банковской карты или счёта','a bank card or IBAN number','מספר כרטיס אשראי או חשבון בנק'))
+ }
+ if(/(?:ghp_|gho_|AIza[0-9A-Za-z-_]{35}|sk-[a-zA-Z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN .*PRIVATE KEY-----)/.test(text)){
+  found.push(loc('секретный ключ или пароль','a secret key or password','מפתח סודי או סיסמה'))
+ }
+ return uniq(found)
+}
 function contributePage(){
  const prePerson=params.get('person')&&P[params.get('person')]?params.get('person'):''
  const preStory=params.get('story')&&R[+params.get('story')]?+params.get('story'):-1
@@ -136,7 +168,15 @@ function contributePage(){
   loc('Дополнить семейный архив','Contribute to the archive','הוספה ותיקון בארכיון'),
   loc('Пришлите новые документы, фотографии, исправления или любые воспоминания в свободной форме. После проверки изменения появятся на сайте с особой отметкой и вашим именем.','Submit new documents, photographs, corrections or any free-text memories. After verification, approved updates appear on the site with a dedicated mark, your name and the saved source.','שלחו מסמכים חדשים, תמונות, תיקונים או כל הערה בטקסט חופשי. לאחר בדיקה ואימות, העדכונים שאושרו יופיעו באתר עם סימון ייעודי, שמכם והמקור שנשמר.')
  )+
- `<div class="contribLayout">
+ `<div class="privacyNotice" role="note">
+   <strong>${icon('lock',18)} ${html(loc('Защита личных данных — пожалуйста, прочтите перед отправкой','Privacy notice — please read before submitting','שמירה על פרטיות — אנא קראו לפני השליחה'))}</strong>
+   <p>${html(loc('Архив доступен в интернете, поэтому не указывайте и не загружайте ничего личного или секретного.','This archive is published online, so please never write or upload private or sensitive information.','הארכיון זמין באינטרנט, ולכן אנא אל תכתבו ואל תעלו מידע פרטי או רגיש.'))}</p>
+   <ul>
+    <li class="okItem"><b>${html(loc('Подходит для архива:','Welcome to share:','מה מתאים לשליחה:'))}</b> ${html(loc('семейные истории, родственные связи, имена, исторические даты и города, семейные фотографии, письма и воспоминания.','family stories, relationships and connections, names, historical dates and places, family photographs, letters and memories.','סיפורים משפחתיים, קשרי משפחה, שמות, תאריכים ומקומות היסטוריים, תמונות משפחתיות, מכתבים וזיכרונות.'))}</li>
+    <li class="noItem"><b>${html(loc('Не загружайте и не пишите:','Do NOT include or upload:','אין להעלות או לכלול:'))}</b> ${html(loc('номера паспортов, теудат зеутов или удостоверений, номера телефонов, домашние адреса, email, банковские и медицинские документы, пароли, обнажённые или любые личные снимки, которым не место в открытом доступе.','personal ID / passport / Teudat Zehut / social security numbers, phone numbers, home street addresses, email addresses, financial or medical records, passwords/secrets, nude images, or anything that should remain private.','מספרי תעודת זהות, דרכון או מסמכים אישיים, מספרי טלפון, כתובות מגורים, כתובות דוא״ל, מסמכים פיננסיים או רפואיים, סיסמאות, תמונות עירום או כל תוכן שאמור להישאר פרטי.'))}</li>
+   </ul>
+  </div>
+ <div class="contribLayout">
   <form id="contribForm" class="contribForm" method="POST" action="${CONTRIBUTE_ENDPOINT}" enctype="multipart/form-data" novalidate>
    <input type="text" name="_honey" class="hpField" tabindex="-1" autocomplete="off" aria-hidden="true">
    <input type="hidden" name="_subject" value="[Natalia Belkin Archive] New Family Submission">
@@ -159,16 +199,9 @@ function contributePage(){
     </div>
    </div>
 
-   <div class="formGrid">
-    <div class="formField">
-     <label for="cEmail">${html(loc('Ваш email','Your email','כתובת דוא״ל'))}</label>
-     <input id="cEmail" name="email" type="email" maxlength="160" autocomplete="email" placeholder="name@example.com">
-     <small>${html(loc('Необязательно. Не публикуется на сайте — только для уточнений.','Optional. Never published — used only if we need to confirm a detail.','לא חובה. לא יפורסם באתר — רק לצורך בירורים.'))}</small>
-    </div>
-    <div class="formField">
-     <label for="cType">${html(loc('Что вы хотите отправить?','What are you submitting?','מה ברצונכם לשלוח?'))}</label>
-     <select id="cType" name="submission_type">${options(types,params.get('type')||'correction')}</select>
-    </div>
+   <div class="formField">
+    <label for="cType">${html(loc('Что вы хотите отправить?','What are you submitting?','מה ברצונכם לשלוח?'))}</label>
+    <select id="cType" name="submission_type">${options(types,params.get('type')||'correction')}</select>
    </div>
 
    <div class="formField">
@@ -179,12 +212,12 @@ function contributePage(){
 
    <div class="formField">
     <label for="cDetails">${html(loc('Подробности: что нужно добавить или исправить','Details: what should be added or changed','פרטים: מה יש להוסיף או לתקן'))} <span class="req" aria-hidden="true">*</span></label>
-    <textarea id="cDetails" name="details" rows="6" required maxlength="8000" placeholder="${html(loc('Опишите всё в свободной форме: правильные даты, имена, места, истории, подписи к фотографиям или что именно нужно поправить на странице…','Write freely: correct dates, names, places, family stories, photo captions, or exactly what should be updated on the site…','כתבו בחופשיות: תאריכים נכונים, שמות, מקומות, סיפורים, כיתובים לתמונות או מה בדיוק צריך לעדכן באתר…'))}"></textarea>
+    <textarea id="cDetails" name="details" rows="6" required maxlength="8000" placeholder="${html(loc('Опишите всё в свободной форме: правильные даты, имена, места, истории, подписи к фотографиям или что именно нужно поправить на странице… Не указывайте телефоны, адреса и номера документов.','Write freely: correct dates, names, places, family stories, photo captions, or what should be updated on the site… Do not include phone numbers, home addresses or ID numbers.','כתבו בחופשיות: תאריכים נכונים, שמות, מקומות, סיפורים, כיתובים לתמונות או מה צריך לעדכן באתר… אנא אל תכללו מספרי טלפון, כתובות מגורים או מספרי זהות.'))}"></textarea>
    </div>
 
    <div class="formField">
     <label for="cSource">${html(loc('Источник сведений (необязательно)','Source of this information (optional)','מקור המידע (לא חובה)'))}</label>
-    <textarea id="cSource" name="source_notes" rows="3" maxlength="2000" placeholder="${html(loc('Например: свидетельство о рождении, надпись на обороте снимка, личное воспоминание, ссылка на архив…','For example: birth certificate, caption on the back of a photo, personal memory, archive URL…','לדוגמה: תעודת לידה, כיתוב בגב התמונה, זיכרון אישי, קישור לארכיון…'))}"></textarea>
+    <textarea id="cSource" name="source_notes" rows="3" maxlength="2000" placeholder="${html(loc('Например: надпись на обороте снимка, личное воспоминание, архивная публикация…','For example: inscription on the back of a photo, personal memory, archival publication…','לדוגמה: כיתוב בגב התמונה, זיכרון אישי, פרסום ארכיוני…'))}"></textarea>
    </div>
 
    <div class="formField">
@@ -192,14 +225,19 @@ function contributePage(){
     <div class="uploadBox" id="cDrop">
      <input id="cFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.txt,.rtf,.odt">
      <p><strong>${html(loc('Выберите файлы или перетащите их сюда','Choose files or drag them here','בחרו קבצים או גררו אותם לכאן'))}</strong></p>
-     <small>${html(loc('Фото (JPG, PNG, WebP), PDF или тексты · до 5 файлов, суммарно до 4 МБ.','Images (JPG, PNG, WebP), PDF or text docs · up to 5 files, 4 MB total.','תמונות (JPG, PNG, WebP), קובצי PDF או מסמכים · עד 5 קבצים, עד 4 מ״ב יחד.'))}</small>
+     <small>${html(loc('Фото (JPG, PNG, WebP), PDF или тексты · до 5 файлов, суммарно до 4 МБ. Все файлы проверяются на личные данные, а GPS/EXIF удаляются.','Images (JPG, PNG, WebP), PDF or text docs · up to 5 files, 4 MB total. All files are scanned for sensitive info and GPS/EXIF metadata is stripped.','תמונות (JPG, PNG, WebP), קובצי PDF או מסמכים · עד 5 קבצים, עד 4 מ״ב יחד. כל הקבצים נסרקים למידע רגיש ומטא-דאטה של מיקום/EXIF מוסרת.'))}</small>
     </div>
     <ul class="fileQueue" id="cFileList" aria-live="polite"></ul>
    </div>
 
+   <label class="privacyCheck">
+    <input type="checkbox" id="cPrivacyOk" required>
+    <span>${html(loc('Подтверждаю, что текст и приложенные файлы не содержат номеров документов, телефонов, домашних адресов, финансовых или медицинских сведений, а также интимных или частных фотографий.','I confirm this submission and any attached files contain no personal ID numbers, phone numbers, home addresses, financial/medical secrets, or nude/private images.','אני מאשר/ת שהפנייה והקבצים המצורפים אינם כוללים מספרי זהות או דרכון, טלפונים, כתובות מגורים, מידע פיננסי או רפואי, או תמונות עירום ופרטיות.'))}</span>
+   </label>
+
    <div class="formActions">
     <button type="submit" class="primary" id="cSubmit">${icon('edit',19)} ${html(loc('Отправить в архив','Send to the archive','שליחה לארכיון'))}</button>
-    <span class="formHint">${html(loc('Письмо отправляется Эльдару на проверку.','Sent to Eldar for verification.','נשלח לאלדר לבדיקה ולאימות.'))}</span>
+    <span class="formHint">${html(loc('Личные контакты не сохраняются. Перед публикацией всё проверяется.','No personal contact info is saved. Every item is audited before publishing.','פרטי קשר אישיים אינם נשמרים. כל פנייה נבדקת לפני פרסום.'))}</span>
    </div>
    <div id="cStatus" class="formStatus" role="status" aria-live="polite" hidden></div>
   </form>
@@ -209,15 +247,14 @@ function contributePage(){
     <h3>${html(loc('Как это работает','How it works','איך זה עובד'))}</h3>
     <ol>
      <li>${html(loc('Вы отправляете текст, исправление или скан документа с указанием своего имени.','You submit a correction, story or document scan with your name.','אתם שולחים תיקון, סיפור או סריקה של מסמך בציון שמכם.'))}</li>
-     <li>${html(loc('Материалы проверяются и сопоставляются с архивом, чтобы сохранить точность и защитить семейную историю.','Every submission is cross-checked against existing records to keep the archive accurate and safe.','כל שליחה נבדקת ומוצלבת מול הארכיון כדי לשמור על דיוק ולהגן על הסיפור המשפחתי.'))}</li>
-     <li>${html(loc('После подтверждения данные и приложенные источники добавляются на сайт с терракотовой отметкой и вашим именем.','Once verified, the update and saved sources appear on the site with the terracotta mark and your name.','לאחר האימות, המידע והמקורות שנשמרו מתווספים לאתר עם סימון הטרקוטה ושמכם.'))}</li>
+     <li>${html(loc('Все тексты и файлы проверяются на достоверность и на отсутствие личных, секретных или неуместных данных.','Every text and attached file is cross-checked for accuracy and scanned to block private, sensitive or inappropriate content.','כל טקסט וקובץ מצורף נבדקים לדיוק ונסרקים כדי לחסום מידע פרטי, רגיש או בלתי הולם.'))}</li>
+     <li>${html(loc('После подтверждения данные и очищенные источники добавляются на сайт с терракотовой отметкой и вашим именем.','Once verified, the update and safe sources appear on the site with the terracotta mark and your name.','לאחר האימות, המידע והמקורות המאומתים מתווספים לאתר עם סימון הטרקוטה ושמכם.'))}</li>
     </ol>
     <div class="legendSample">${provenance(4,true)}</div>
    </div>
    <div class="contribGuide">
-    <h3>${html(loc('Крупные файлы','Larger files','קבצים גדולים'))}</h3>
-    <p>${html(loc('Если у вас много фотографий или большой архив (более 4 МБ), можно отправить их напрямую на почту:','If you have many photographs or files larger than 4 MB, you can email them directly to:','אם יש לכם תמונות רבות או קבצים מעל 4 מ״ב, אפשר לשלוח אותם ישירות בדוא״ל אל:'))}</p>
-    <p><a class="directMail" href="mailto:${CONTRIBUTE_EMAIL}?subject=${encodeURIComponent('[Natalia Belkin Archive] New Family Submission')}">${CONTRIBUTE_EMAIL}</a></p>
+    <h3>${html(loc('Несколько файлов или большой объём','Multiple or larger files','קבצים רבים או גדולים'))}</h3>
+    <p>${html(loc('Если у вас много фотографий или файлы больше 4 МБ, отправьте их несколькими отдельными сообщениями либо свяжитесь с семьёй напрямую. Пожалуйста, предварительно закрасьте на сканах номера документов и адреса.','If you have many photos or files over 4 MB, please send them in separate submissions or share them privately with the family. Please mask any personal ID numbers or home addresses on scans before uploading.','אם יש לכם תמונות רבות או קבצים מעל 4 מ״ב, אפשר לשלוח אותם בכמה פניות נפרדות או לשתף ישירות עם המשפחה. אנא טשטשו מספרי זהות או כתובות על סריקות לפני ההעלאה.'))}</p>
    </div>
   </aside>
  </div>`
@@ -258,7 +295,7 @@ function contributePage(){
    if(queuedFiles.some(x=>x.name===f.name&&x.size===f.size))continue
    const nextTotal=queuedFiles.reduce((s,x)=>s+x.size,0)+f.size
    if(nextTotal>CONTRIBUTE_MAX_BYTES){
-    showStatus('err',loc(`Общий размер файлов превышает 4.2 МБ. Уменьшите объём или отправьте крупные файлы на ${CONTRIBUTE_EMAIL}.`,`Total attachment size exceeds 4.2 MB. Please attach smaller files or email them directly to ${CONTRIBUTE_EMAIL}.`,`הנפח הכולל של הקבצים חורג מ־4.2 מ״ב. אפשר לשלוח קבצים קטנים יותר או לשלוח ישירות אל ${CONTRIBUTE_EMAIL}.`))
+    showStatus('err',loc('Общий размер файлов превышает 4.2 МБ. Пожалуйста, разделите отправку на несколько сообщений или уменьшите размер файлов.','Total attachment size exceeds 4.2 MB. Please split into separate submissions or use smaller files.','הנפח הכולל של הקבצים חורג מ־4.2 מ״ב. אנא פצלו לכמה שליחות או הקטינו את הקבצים.'))
     continue
    }
    queuedFiles.push(f)
@@ -288,6 +325,8 @@ function contributePage(){
   status.hidden=true
   const author=$('#cName').value.trim()
   const details=$('#cDetails').value.trim()
+  const sourceNotes=$('#cSource').value.trim()
+  const relation=$('#cRelation').value.trim()
   if(!author){
    showStatus('err',loc('Пожалуйста, укажите ваше имя — оно нужно для подписи в архиве.','Please enter your name so we can credit your contribution.','נא להזין את שמכם כדי שנוכל לציין מי הוסיף את המידע.'))
    $('#cName').focus();return
@@ -296,12 +335,32 @@ function contributePage(){
    showStatus('err',loc('Пожалуйста, опишите, что именно нужно добавить или исправить.','Please describe what should be added or corrected.','נא לתאר מה צריך להוסיף או לתקן.'))
    $('#cDetails').focus();return
   }
+  if(!$('#cPrivacyOk').checked){
+   showStatus('err',loc('Пожалуйста, подтвердите, что сообщение и файлы не содержат личных номеров, адресов и частной информации.','Please confirm that your submission and files do not contain sensitive personal numbers, addresses or private imagery.','נא לאשר שהפנייה והקבצים אינם כוללים מספרי זהות, טלפונים, כתובות או תוכן פרטי ורגיש.'))
+   $('#cPrivacyOk').focus();return
+  }
+
+  // Client-side pre-scan of form fields and attached text files for sensitive personal data
+  let combinedText=[author,relation,details,sourceNotes].join('\n')
+  for(const f of queuedFiles){
+   if(/\.(txt|rtf)$/i.test(f.name)&&f.size<=512*1024){
+    try{combinedText+='\n'+(await f.text())}catch{}
+   }
+  }
+  const sensitiveHits=scanClientSensitive(combinedText)
+  if(sensitiveHits.length){
+   showStatus('err',loc(
+    `Обнаружены возможные личные данные (${sensitiveHits.join(', ')}). Пожалуйста, удалите их перед отправкой — архив не хранит номера документов, телефоны, email и секреты.`,
+    `Possible sensitive personal data detected (${sensitiveHits.join(', ')}). Please remove it before submitting — this archive does not accept personal IDs, phone numbers, emails or secrets.`,
+    `זוהה מידע אישי רגיש אפשרי (${sensitiveHits.join(', ')}). אנא הסירו אותו לפני השליחה — הארכיון אינו שומר מספרי זהות, טלפונים, כתובות דוא״ל או מידע סודי.`
+   ))
+   return
+  }
+
   const fd=new FormData(form)
   fd.set('submitted_at',new Date().toISOString())
   fd.set('contributor_name',author)
   fd.set('details',details)
-  const emailVal=$('#cEmail').value.trim()
-  if(emailVal)fd.set('_replyto',emailVal)
   queuedFiles.forEach((f,i)=>fd.append(i===0?'attachment':'attachment'+(i+1),f,f.name))
 
   submitBtn.disabled=true
@@ -323,20 +382,9 @@ function contributePage(){
    $('#cPersonId').value=''
    $('#cReset')?.addEventListener('click',()=>{status.hidden=true;$('#cName').focus()})
   }catch(err){
-   const mailBody=[
-    `Name: ${author}`,
-    `Relation: ${$('#cRelation').value.trim()}`,
-    `Type: ${$('#cType').value}`,
-    `Target: ${$('#cTarget').value.trim()} ${$('#cPersonId').value?'('+$('#cPersonId').value+')':''}`,
-    `Source: ${$('#cSource').value.trim()}`,
-    '',
-    details
-   ].join('\n')
-   const mailHref=`mailto:${CONTRIBUTE_EMAIL}?subject=${encodeURIComponent('[Natalia Belkin Archive] New Family Submission')}&body=${encodeURIComponent(mailBody)}`
    showStatus(
     'err',
-    loc('Не удалось отправить форму автоматически. Вы можете попробовать ещё раз или отправить текст напрямую по электронной почте — текст уже сохранён в ссылке ниже.','Could not send the form automatically. You can try again or send your note directly by email using the pre-filled link below.','לא הצלחנו לשלוח את הטופס אוטומטית. אפשר לנסות שוב או לשלוח את הטקסט ישירות בדוא״ל דרך הקישור המוכן למטה.'),
-    `<p><a class="directMail" href="${mailHref}">${html(loc('Открыть письмо в почтовом клиенте','Open pre-filled email','פתיחת הודעת דוא״ל מוכנה'))}</a></p>`
+    loc('Не удалось отправить форму сейчас. Пожалуйста, проверьте подключение к интернету и попробуйте ещё раз через минуту.','Could not send the form right now. Please check your internet connection and try again in a moment.','לא הצלחנו לשלוח את הטופס כרגע. אנא בדקו את החיבור לאינטרנט ונסו שוב בעוד רגע.')
    )
   }finally{
    submitBtn.disabled=false

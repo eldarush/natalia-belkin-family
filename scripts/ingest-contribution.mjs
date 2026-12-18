@@ -14,6 +14,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { loadArchive, validateArchives } from './validate-archive.mjs'
+import { scanFile, scanText, stripWebpMetadata } from './scan-sensitive.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const EDITIONS = {
@@ -53,15 +54,16 @@ function pickLang(val, lang) {
 
 function convertToWebpAndInspect(srcPath, destPath, dryRun) {
  const ext = path.extname(srcPath).toLowerCase()
- // Inspect dimensions and convert to WebP via Python Pillow if available.
+ // Inspect dimensions and convert to WebP via Python Pillow (stripping all EXIF/GPS/XMP metadata).
  const pyCode = [
   'import sys, json',
-  'from PIL import Image',
+  'from PIL import Image, ImageOps',
   'src, dst, dry = sys.argv[1], sys.argv[2], sys.argv[3] == "1"',
-  'im = Image.open(src)',
-  'im = im.convert("RGB") if im.mode not in ("RGB", "RGBA") else im',
-  'w, h = im.size',
-  'if not dry: im.save(dst, "WEBP", quality=85)',
+  'im = ImageOps.exif_transpose(Image.open(src))',
+  'clean = Image.new("RGBA" if im.mode == "RGBA" else "RGB", im.size)',
+  'clean.paste(im.convert(clean.mode))',
+  'w, h = clean.size',
+  'if not dry: clean.save(dst, "WEBP", quality=85)',
   'print(json.dumps({"w": w, "height": h}))',
  ].join('\n')
  for (const py of ['python3', 'python']) {
@@ -76,7 +78,8 @@ function convertToWebpAndInspect(srcPath, destPath, dryRun) {
   }
  }
  if (ext === '.webp') {
-  if (!dryRun) fs.copyFileSync(srcPath, destPath)
+  const cleanBuf = stripWebpMetadata(fs.readFileSync(srcPath))
+  if (!dryRun) fs.writeFileSync(destPath, cleanBuf)
   return { w: 1200, height: 900 }
  }
  throw new Error(`Unable to convert "${srcPath}" to WebP (install Python Pillow or supply a .webp image).`)
@@ -111,6 +114,38 @@ function main() {
  const affectedPeople = new Set(spec.ids || [])
  const addedMedia = []
  const addedStories = new Set(spec.stories || [])
+
+ // 0. Mandatory sensitive-information scan on all patch text and uploaded files
+ const sensitiveFindings = []
+ const walkStrings = (val, pathLabel) => {
+  if (typeof val === 'string') {
+   if (!pathLabel.endsWith('srcPath') && !pathLabel.endsWith('url')) {
+    sensitiveFindings.push(...scanText(val, pathLabel))
+   }
+  } else if (Array.isArray(val)) {
+   val.forEach((v, i) => walkStrings(v, `${pathLabel}[${i}]`))
+  } else if (val && typeof val === 'object') {
+   for (const [k, v] of Object.entries(val)) walkStrings(v, `${pathLabel}.${k}`)
+  }
+ }
+ walkStrings(spec, 'spec')
+ for (const sf of spec.sourceFiles || []) {
+  if (sf.srcPath && fs.existsSync(sf.srcPath)) {
+   sensitiveFindings.push(...scanFile(sf.srcPath))
+  }
+ }
+ for (const ph of spec.photos || []) {
+  if (ph.srcPath && fs.existsSync(ph.srcPath)) {
+   // Photos will be re-encoded/stripped of EXIF/GPS on WebP conversion; still scan text/filename
+   sensitiveFindings.push(...scanFile(ph.srcPath, { allowImageMetadata: true }))
+  }
+ }
+ if (sensitiveFindings.length) {
+  for (const f of sensitiveFindings) {
+   console.error(`PRIVACY BLOCK [${f.type}] ${f.label}: ${f.detail}${f.sample ? ` ("${f.sample}")` : ''}`)
+  }
+  throw new Error(`Aborted ingestion: detected ${sensitiveFindings.length} sensitive-information finding(s).`)
+ }
 
  // 1. Process attached source documents (stored under contributions/<id>/)
  for (const sf of spec.sourceFiles || []) {

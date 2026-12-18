@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
+import { scanFile, scanText } from './scan-sensitive.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const EDITIONS = [
@@ -86,6 +87,10 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
    if (!c.date || !/^\d{4}-\d{2}-\d{2}$/.test(c.date)) errors.push(`[${lang}] contribution ${c.id} invalid date: ${c.date}`)
    if (!VALID_KINDS.has(c.kind)) errors.push(`[${lang}] contribution ${c.id} invalid kind: ${c.kind}`)
    if (!c.summary || !String(c.summary).trim()) errors.push(`[${lang}] contribution ${c.id} missing summary`)
+   const cText = [c.author, c.relation, c.summary, ...(c.sources || []).flatMap(s => [s.title, s.note])].join('\n')
+   for (const f of scanText(cText, `${lang}:${c.id}`)) {
+    errors.push(`[${lang}] contribution ${c.id} failed privacy scan [${f.type}]: ${f.detail}`)
+   }
 
    for (const pid of c.ids || []) {
     if (!data.people[pid]) errors.push(`[${lang}] contribution ${c.id} references unknown person ${pid}`)
@@ -105,6 +110,11 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
      } else {
       const full = path.join(rootDir, src.file)
       if (!fs.existsSync(full)) errors.push(`[${lang}] contribution ${c.id} missing file on disk: ${src.file}`)
+      else if (lang === 'ru') {
+       for (const f of scanFile(full)) {
+        errors.push(`Contribution file ${src.file} failed privacy scan [${f.type}]: ${f.detail}`)
+       }
+      }
      }
     }
    }
