@@ -1,9 +1,6 @@
 'use strict'
 // Deployed Google Apps Script Web App URL (see scripts/google-apps-script/Code.gs)
-const CONTRIBUTE_APPS_SCRIPT_URL=''
-// Temporary fallback while Apps Script URL is not yet configured
-const CONTRIBUTE_FALLBACK_AJAX='https://formsubmit.co/ajax/95091f96d279133fa449da487b853314'
-const CONTRIBUTE_FALLBACK_UPLOAD='https://formsubmit.co/95091f96d279133fa449da487b853314'
+const CONTRIBUTE_APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycby3RqwPfPMi3ivT23FlJexodtyDaC3D4joRx3TuNpyg5nRntyuFKgtECUBKDM9XCfyg/exec'
 const CONTRIBUTE_MAX_FILES=15
 const CONTRIBUTE_MAX_FILE_BYTES=25*1024*1024
 const CONTRIBUTE_ALLOWED_EXT=/\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
@@ -247,7 +244,7 @@ function contributePage(){
    </ul>
   </div>
  <div class="contribLayout">
-  <form id="contribForm" class="contribForm" method="POST" action="${CONTRIBUTE_APPS_SCRIPT_URL||CONTRIBUTE_FALLBACK_UPLOAD}" enctype="multipart/form-data" novalidate>
+  <form id="contribForm" class="contribForm" method="POST" action="${CONTRIBUTE_APPS_SCRIPT_URL}" enctype="multipart/form-data" novalidate>
    <input type="text" name="_honey" class="hpField" tabindex="-1" autocomplete="off" aria-hidden="true">
    <input type="hidden" name="_subject" value="[Natalia Belkin Archive] New Family Submission">
    <input type="hidden" name="_template" value="table">
@@ -426,7 +423,6 @@ function contributePage(){
    return
   }
 
-  const hasFiles=queuedFiles.length>0
   const honeyVal=$('input[name="_honey"]',form)?.value||''
   const submissionId='sub-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)
 
@@ -434,69 +430,43 @@ function contributePage(){
   const originalLabel=submitBtn.innerHTML
   submitBtn.textContent=loc('Отправка…','Sending…','שולח…')
   try{
-   if(CONTRIBUTE_APPS_SCRIPT_URL){
-    const uploadedFiles=[]
-    let folderUrl='',folderId=''
-    for(let i=0;i<queuedFiles.length;i++){
-     submitBtn.textContent=loc(`Загрузка файла ${i+1} из ${queuedFiles.length}…`,`Uploading file ${i+1} of ${queuedFiles.length}…`,`מעלה קובץ ${i+1} מתוך ${queuedFiles.length}…`)
-     const prepared=await prepareUploadFile(queuedFiles[i])
-     const dataBase64=await blobToBase64(prepared.blob)
-     const up=await postAppsScript({
-      action:'uploadFile',
-      honey:honeyVal,
-      submissionId,
-      filename:prepared.name,
-      mimeType:prepared.mimeType,
-      dataBase64
-     },60000)
-     if(up.folderUrl)folderUrl=up.folderUrl
-     if(up.folderId)folderId=up.folderId
-     uploadedFiles.push({fileId:up.fileId,fileUrl:up.fileUrl,name:up.name,size:up.size})
-    }
-    submitBtn.textContent=loc('Сохранение и отправка…','Finishing submission…','מסיים שליחה…')
-    await postAppsScript({
-     action:'submit',
+   const uploadedFiles=[]
+   let folderUrl='',folderId=''
+   for(let i=0;i<queuedFiles.length;i++){
+    submitBtn.textContent=loc(`Загрузка файла ${i+1} из ${queuedFiles.length}…`,`Uploading file ${i+1} of ${queuedFiles.length}…`,`מעלה קובץ ${i+1} מתוך ${queuedFiles.length}…`)
+    const prepared=await prepareUploadFile(queuedFiles[i])
+    const dataBase64=await blobToBase64(prepared.blob)
+    const up=await postAppsScript({
+     action:'uploadFile',
      honey:honeyVal,
      submissionId,
-     archive_language:language,
-     contributor_name:author,
-     contributor_relation:relation,
-     submission_type:$('#cType').value,
-     target_subject:$('#cTarget').value.trim(),
-     target_person_id:$('#cPersonId').value,
-     page_context:preContext,
-     details,
-     source_notes:sourceNotes,
-     submitted_at:new Date().toISOString(),
-     folderUrl,
-     folderId,
-     uploadedFiles
-    },35000)
-   }else{
-    // Temporary FormSubmit fallback (slow ~60s) until CONTRIBUTE_APPS_SCRIPT_URL is configured
-    const fd=new FormData(form)
-    fd.set('submitted_at',new Date().toISOString())
-    fd.set('contributor_name',author)
-    fd.set('details',details)
-    const ctrl=new AbortController()
-    const timer=setTimeout(()=>ctrl.abort(),95000)
-    try{
-     if(hasFiles){
-      for(let i=0;i<queuedFiles.length;i++){
-       const prepared=await prepareUploadFile(queuedFiles[i])
-       fd.append(i===0?'attachment':'attachment_'+(i+1),prepared.blob,prepared.name)
-      }
-      const res=await fetch(CONTRIBUTE_FALLBACK_UPLOAD,{method:'POST',referrerPolicy:'origin',body:fd,signal:ctrl.signal})
-      const text=await res.text()
-      if(!res.ok||/Make sure you open this page|Unable to submit form/i.test(text))throw new Error('HTTP '+res.status)
-     }else{
-      const res=await fetch(CONTRIBUTE_FALLBACK_AJAX,{method:'POST',referrerPolicy:'origin',headers:{Accept:'application/json'},body:fd,signal:ctrl.signal})
-      let body={}
-      try{body=await res.json()}catch{}
-      if(!res.ok||body.success==='false'||body.success===false)throw new Error(body.message||'HTTP '+res.status)
-     }
-    }finally{clearTimeout(timer)}
+     filename:prepared.name,
+     mimeType:prepared.mimeType,
+     dataBase64
+    },60000)
+    if(up.folderUrl)folderUrl=up.folderUrl
+    if(up.folderId)folderId=up.folderId
+    uploadedFiles.push({fileId:up.fileId,fileUrl:up.fileUrl,name:up.name,size:up.size})
    }
+   submitBtn.textContent=loc('Сохранение и отправка…','Finishing submission…','מסיים שליחה…')
+   await postAppsScript({
+    action:'submit',
+    honey:honeyVal,
+    submissionId,
+    archive_language:language,
+    contributor_name:author,
+    contributor_relation:relation,
+    submission_type:$('#cType').value,
+    target_subject:$('#cTarget').value.trim(),
+    target_person_id:$('#cPersonId').value,
+    page_context:preContext,
+    details,
+    source_notes:sourceNotes,
+    submitted_at:new Date().toISOString(),
+    folderUrl,
+    folderId,
+    uploadedFiles
+   },35000)
    showStatus(
     'ok',
     loc(`Спасибо, ${author}! Сообщение отправлено на проверку. После подтверждения изменения появятся в архиве с вашим именем.`,`Thank you, ${author}! Your submission has been sent for review. Once verified, the update will appear in the archive under your name.`,`תודה, ${author}! הפנייה נשלחה לבדיקה. לאחר אימות העדכון יופיע בארכיון בציון שמכם.`),
