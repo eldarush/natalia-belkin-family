@@ -55,11 +55,13 @@ gmail readonly search 'subject:(Natalia Belkin Archive) -label:natalia-belkin-ar
 ```
 If 0 messages are found, report "No new unprocessed family archive submissions." and stop cleanly.
 
-### Step 3: Read Each Candidate Message, Download & Scan Attachments
+### Step 3: Read Each Candidate Message, Download & Scan Attachments (Gmail + Google Drive)
 For each unprocessed message ID:
 1. Read the full message (`gmail readonly get <MESSAGE_ID>`).
-2. Ignore FormSubmit activation emails (`Confirm your email` / `Activate Form`) — never process those as submissions.
-3. Download any attachments into a temporary folder outside the repo (e.g., `/tmp/archive-inbox/<MESSAGE_ID>/`) using `gmail readonly download-attachment <MESSAGE_ID> <ATTACHMENT_ID> <OUT_PATH>`.
+2. Ignore any service activation/diagnostic emails (`Activate Form`, `FormSubmit Verification`).
+3. Download all attached files into a temporary folder outside the repo (e.g., `/tmp/archive-inbox/<MESSAGE_ID>/`):
+   - **Direct Gmail attachments** (smaller files ≤ 8 MB): download using `gmail readonly download-attachment <MESSAGE_ID> <ATTACHMENT_ID> <OUT_PATH>`.
+   - **Private Google Drive links** (large files > 8 MB saved by the Google Apps Script Web App inside `Natalia Belkin Archive — Submissions/<submissionId>/`): read or download each listed `Drive File ID` / `Drive Link` using the connected **Google Drive** plugin (if Google Drive is not yet connected in the Remote project and a submission contains Drive-only large files, hold it as `Natalia Belkin Archive/Needs Review` and draft a note asking the owner to connect Google Drive or review the file).
 4. **MANDATORY Automated Sensitive-Data Scan on ALL Uploaded Files**:
    Run the repository scanner on every downloaded file BEFORE inspecting or ingesting:
    ```bash

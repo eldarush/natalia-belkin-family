@@ -1,22 +1,28 @@
 'use strict'
-const CONTRIBUTE_AJAX_ENDPOINT='https://formsubmit.co/ajax/95091f96d279133fa449da487b853314'
-const CONTRIBUTE_UPLOAD_ENDPOINT='https://formsubmit.co/95091f96d279133fa449da487b853314'
-const CONTRIBUTE_MAX_FILES=5
-const CONTRIBUTE_MAX_BYTES=8*1024*1024
+// Deployed Google Apps Script Web App URL (see scripts/google-apps-script/Code.gs)
+const CONTRIBUTE_APPS_SCRIPT_URL=''
+// Temporary fallback while Apps Script URL is not yet configured
+const CONTRIBUTE_FALLBACK_AJAX='https://formsubmit.co/ajax/95091f96d279133fa449da487b853314'
+const CONTRIBUTE_FALLBACK_UPLOAD='https://formsubmit.co/95091f96d279133fa449da487b853314'
+const CONTRIBUTE_MAX_FILES=15
+const CONTRIBUTE_MAX_FILE_BYTES=25*1024*1024
 const CONTRIBUTE_ALLOWED_EXT=/\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
 
 async function prepareUploadFile(file){
- // FormSubmit's multipart endpoint rejects .webp with HTTP 500; also re-encoding images
- // through Canvas strips client-side EXIF/GPS metadata before upload.
- if(!/\.(webp|jpe?g|png)$/i.test(file.name))return {blob:file,name:file.name}
+ // Re-encoding images through Canvas strips client-side EXIF/GPS metadata before upload.
+ if(!/\.(webp|jpe?g|png)$/i.test(file.name))return {blob:file,name:file.name,mimeType:file.type||'application/octet-stream'}
+ let url=''
  try{
-  const url=URL.createObjectURL(file)
+  url=URL.createObjectURL(file)
   const imgEl=await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('Image decode timeout')),6000)
    const im=new Image()
-   im.onload=()=>resolve(im);im.onerror=reject;im.src=url
+   im.onload=()=>{clearTimeout(timer);resolve(im)}
+   im.onerror=err=>{clearTimeout(timer);reject(err)}
+   im.src=url
   })
-  URL.revokeObjectURL(url)
-  const maxDim=2400
+  URL.revokeObjectURL(url);url=''
+  const maxDim=3000
   const scale=Math.min(1,maxDim/Math.max(imgEl.naturalWidth||1,imgEl.naturalHeight||1))
   const w=Math.max(1,Math.round(imgEl.naturalWidth*scale))
   const h=Math.max(1,Math.round(imgEl.naturalHeight*scale))
@@ -25,13 +31,50 @@ async function prepareUploadFile(file){
   const ctx=cv.getContext('2d')
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h)
   ctx.drawImage(imgEl,0,0,w,h)
-  const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/jpeg',0.88))
+  const blob=await new Promise(resolve=>{
+   const timer=setTimeout(()=>resolve(null),6000)
+   cv.toBlob(b=>{clearTimeout(timer);resolve(b)},'image/jpeg',0.9)
+  })
   if(blob){
    const cleanName=file.name.replace(/\.(webp|png|jpe?g)$/i,'.jpg')
-   return {blob,name:cleanName}
+   return {blob,name:cleanName,mimeType:'image/jpeg'}
   }
- }catch{}
- return {blob:file,name:file.name}
+ }catch{
+  if(url)URL.revokeObjectURL(url)
+ }
+ return {blob:file,name:file.name,mimeType:file.type||'application/octet-stream'}
+}
+function blobToBase64(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onload=()=>{
+   const res=String(reader.result||'')
+   const comma=res.indexOf(',')
+   resolve(comma>=0?res.slice(comma+1):res)
+  }
+  reader.onerror=()=>reject(new Error('Failed to read file'))
+  reader.readAsDataURL(blob)
+ })
+}
+async function postAppsScript(payload,timeoutMs=45000){
+ const ctrl=new AbortController()
+ const timer=setTimeout(()=>ctrl.abort(),timeoutMs)
+ try{
+  // text/plain avoids CORS preflight OPTIONS on Google Apps Script Web Apps
+  const res=await fetch(CONTRIBUTE_APPS_SCRIPT_URL,{
+   method:'POST',
+   headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify(payload),
+   signal:ctrl.signal
+  })
+  const raw=await res.text()
+  let data={}
+  try{data=JSON.parse(raw)}catch{throw new Error('Unexpected response from server')}
+  if(!res.ok||!data.ok)throw new Error(data.error||'HTTP '+res.status)
+  return data
+ }finally{
+  clearTimeout(timer)
+ }
 }
 
 function getContributions(){
@@ -204,7 +247,7 @@ function contributePage(){
    </ul>
   </div>
  <div class="contribLayout">
-  <form id="contribForm" class="contribForm" method="POST" action="${CONTRIBUTE_UPLOAD_ENDPOINT}" enctype="multipart/form-data" novalidate>
+  <form id="contribForm" class="contribForm" method="POST" action="${CONTRIBUTE_APPS_SCRIPT_URL||CONTRIBUTE_FALLBACK_UPLOAD}" enctype="multipart/form-data" novalidate>
    <input type="text" name="_honey" class="hpField" tabindex="-1" autocomplete="off" aria-hidden="true">
    <input type="hidden" name="_subject" value="[Natalia Belkin Archive] New Family Submission">
    <input type="hidden" name="_template" value="table">
@@ -252,7 +295,7 @@ function contributePage(){
     <div class="uploadBox" id="cDrop">
      <input id="cFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.txt,.rtf,.odt">
      <p><strong>${html(loc('Выберите файлы или перетащите их сюда','Choose files or drag them here','בחרו קבצים או גררו אותם לכאן'))}</strong></p>
-     <small>${html(loc('Фото (JPG, PNG, WebP), PDF или тексты · до 5 файлов, суммарно до 8 МБ. Все файлы проверяются на личные данные, а GPS/EXIF удаляются.','Images (JPG, PNG, WebP), PDF or text docs · up to 5 files, 8 MB total. All files are scanned for sensitive info and GPS/EXIF metadata is stripped.','תמונות (JPG, PNG, WebP), קובצי PDF או מסמכים · עד 5 קבצים, עד 8 מ״ב יחד. כל הקבצים נסרקים למידע רגיש ומטא-דאטה של מיקום/EXIF מוסרת.'))}</small>
+     <small>${html(loc('Фото (JPG, PNG, WebP), PDF или тексты · до 15 файлов, до 25 МБ каждый. Все файлы проверяются на личные данные, а GPS/EXIF удаляются.','Images (JPG, PNG, WebP), PDF or text docs · up to 15 files, up to 25 MB each. All files are scanned for sensitive info and GPS/EXIF metadata is stripped.','תמונות (JPG, PNG, WebP), קובצי PDF או מסמכים · עד 15 קבצים, עד 25 מ״ב לכל קובץ. כל הקבצים נסרקים למידע רגיש ומטא-דאטה של מיקום/EXIF מוסרת.'))}</small>
     </div>
     <ul class="fileQueue" id="cFileList" aria-live="polite"></ul>
    </div>
@@ -280,8 +323,8 @@ function contributePage(){
     <div class="legendSample">${provenance(4,true)}</div>
    </div>
    <div class="contribGuide">
-    <h3>${html(loc('Несколько файлов или большой объём','Multiple or larger files','קבצים רבים או גדולים'))}</h3>
-    <p>${html(loc('Если у вас много фотографий или файлы больше 4 МБ, отправьте их несколькими отдельными сообщениями либо свяжитесь с семьёй напрямую. Пожалуйста, предварительно закрасьте на сканах номера документов и адреса.','If you have many photos or files over 4 MB, please send them in separate submissions or share them privately with the family. Please mask any personal ID numbers or home addresses on scans before uploading.','אם יש לכם תמונות רבות או קבצים מעל 4 מ״ב, אפשר לשלוח אותם בכמה פניות נפרדות או לשתף ישירות עם המשפחה. אנא טשטשו מספרי זהות או כתובות על סריקות לפני ההעלאה.'))}</p>
+    <h3>${html(loc('Крупные альбомы и сканы','Large albums and scans','אלבומים וסריקות גדולות'))}</h3>
+    <p>${html(loc('Вы можете прикрепить до 15 фотографий или документов (до 25 МБ каждый) за одну отправку. Пожалуйста, предварительно закрасьте на сканах номера документов и домашние адреса.','You can attach up to 15 photographs or documents (up to 25 MB each) in a single submission. Please mask any personal ID numbers or home addresses on scans before uploading.','אפשר לצרף עד 15 תמונות או מסמכים (עד 25 מ״ב לכל קובץ) בשליחה אחת. אנא טשטשו מספרי זהות או כתובות מגורים על סריקות לפני ההעלאה.'))}</p>
    </div>
   </aside>
  </div>`
@@ -306,7 +349,7 @@ function contributePage(){
   if(!queuedFiles.length){fileList.innerHTML='';return}
   const total=queuedFiles.reduce((s,f)=>s+f.size,0)
   fileList.innerHTML=queuedFiles.map((f,i)=>`<li><span><strong>${html(f.name)}</strong> <small>${formatBytes(f.size)}</small></span><button type="button" class="textbtn" data-rm="${i}" aria-label="${html(loc('Удалить файл','Remove file','הסרת קובץ'))}">${icon('close',16)}</button></li>`).join('')+
-  `<li class="fileTotal"><small>${html(loc('Всего: ','Total: ','סה״כ: ')+formatBytes(total)+' / 8 MB')}</small></li>`
+  `<li class="fileTotal"><small>${html(loc('Всего файлов: ','Total files: ','סה״כ קבצים: ')+queuedFiles.length+' · '+formatBytes(total))}</small></li>`
  }
  function addFiles(listFiles){
   status.hidden=true
@@ -316,13 +359,12 @@ function contributePage(){
     continue
    }
    if(queuedFiles.length>=CONTRIBUTE_MAX_FILES){
-    showStatus('err',loc('Можно приложить не более 5 файлов за один раз.','You can attach up to 5 files per submission.','אפשר לצרף עד 5 קבצים בכל שליחה.'))
+    showStatus('err',loc('Можно приложить не более 15 файлов за один раз.','You can attach up to 15 files per submission.','אפשר לצרף עד 15 קבצים בכל שליחה.'))
     break
    }
    if(queuedFiles.some(x=>x.name===f.name&&x.size===f.size))continue
-   const nextTotal=queuedFiles.reduce((s,x)=>s+x.size,0)+f.size
-   if(nextTotal>CONTRIBUTE_MAX_BYTES){
-    showStatus('err',loc('Общий размер файлов превышает 8 МБ. Пожалуйста, разделите отправку на несколько сообщений или уменьшите размер файлов.','Total attachment size exceeds 8 MB. Please split into separate submissions or use smaller files.','הנפח הכולל של הקבצים חורג מ־8 מ״ב. אנא פצלו לכמה שליחות או הקטינו את הקבצים.'))
+   if(f.size>CONTRIBUTE_MAX_FILE_BYTES){
+    showStatus('err',loc(`Файл «${f.name}» превышает 25 МБ. Пожалуйста, уменьшите размер файла перед отправкой.`,`File “${f.name}” exceeds the 25 MB per-file limit. Please resize or compress it first.`,`הקובץ ״${f.name}״ חורג ממגבלת 25 מ״ב לקובץ. אנא הקטינו אותו לפני השליחה.`))
     continue
    }
    queuedFiles.push(f)
@@ -384,48 +426,76 @@ function contributePage(){
    return
   }
 
-  const fd=new FormData(form)
-  fd.set('submitted_at',new Date().toISOString())
-  fd.set('contributor_name',author)
-  fd.set('details',details)
   const hasFiles=queuedFiles.length>0
+  const honeyVal=$('input[name="_honey"]',form)?.value||''
+  const submissionId='sub-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)
 
   submitBtn.disabled=true
   const originalLabel=submitBtn.innerHTML
   submitBtn.textContent=loc('Отправка…','Sending…','שולח…')
   try{
-   if(hasFiles){
+   if(CONTRIBUTE_APPS_SCRIPT_URL){
+    const uploadedFiles=[]
+    let folderUrl='',folderId=''
     for(let i=0;i<queuedFiles.length;i++){
+     submitBtn.textContent=loc(`Загрузка файла ${i+1} из ${queuedFiles.length}…`,`Uploading file ${i+1} of ${queuedFiles.length}…`,`מעלה קובץ ${i+1} מתוך ${queuedFiles.length}…`)
      const prepared=await prepareUploadFile(queuedFiles[i])
-     fd.append(i===0?'attachment':'attachment_'+(i+1),prepared.blob,prepared.name)
+     const dataBase64=await blobToBase64(prepared.blob)
+     const up=await postAppsScript({
+      action:'uploadFile',
+      honey:honeyVal,
+      submissionId,
+      filename:prepared.name,
+      mimeType:prepared.mimeType,
+      dataBase64
+     },60000)
+     if(up.folderUrl)folderUrl=up.folderUrl
+     if(up.folderId)folderId=up.folderId
+     uploadedFiles.push({fileId:up.fileId,fileUrl:up.fileUrl,name:up.name,size:up.size})
     }
-    const res=await fetch(CONTRIBUTE_UPLOAD_ENDPOINT,{method:'POST',referrerPolicy:'origin',body:fd})
-    const text=await res.text()
-    if(!res.ok||/Make sure you open this page|Unable to submit form/i.test(text)){
-     throw new Error('HTTP '+res.status)
-    }
-    if(/needs Activation|Activate Form/i.test(text)){
-     showStatus(
-      'err',
-      loc('Форма ещё ожидает одноразовой активации администратором архива. Пожалуйста, попробуйте снова через минуту.','The form is awaiting one-time activation by the archive owner. Please try again in a moment.','הטופס ממתין להפעלה חד-פעמית בידי מנהל הארכיון. אנא נסו שוב בעוד רגע.')
-     )
-     return
-    }
+    submitBtn.textContent=loc('Сохранение и отправка…','Finishing submission…','מסיים שליחה…')
+    await postAppsScript({
+     action:'submit',
+     honey:honeyVal,
+     submissionId,
+     archive_language:language,
+     contributor_name:author,
+     contributor_relation:relation,
+     submission_type:$('#cType').value,
+     target_subject:$('#cTarget').value.trim(),
+     target_person_id:$('#cPersonId').value,
+     page_context:preContext,
+     details,
+     source_notes:sourceNotes,
+     submitted_at:new Date().toISOString(),
+     folderUrl,
+     folderId,
+     uploadedFiles
+    },35000)
    }else{
-    const res=await fetch(CONTRIBUTE_AJAX_ENDPOINT,{method:'POST',referrerPolicy:'origin',headers:{Accept:'application/json'},body:fd})
-    let body={}
-    try{body=await res.json()}catch{}
-    if(!res.ok||body.success==='false'||body.success===false){
-     const msg=body.message||'HTTP '+res.status
-     if(/activat/i.test(msg)){
-      showStatus(
-       'err',
-       loc('Форма ещё ожидает одноразовой активации администратором архива (письмо активации уже отправлено на почту). Пожалуйста, попробуйте снова через минуту.','The form is awaiting one-time activation by the archive owner (the activation email has been sent). Please try again in a moment.','הטופס ממתין להפעלה חד-פעמית בידי מנהל הארכיון (מייל ההפעלה כבר נשלח). אנא נסו שוב בעוד רגע.')
-      )
-      return
+    // Temporary FormSubmit fallback (slow ~60s) until CONTRIBUTE_APPS_SCRIPT_URL is configured
+    const fd=new FormData(form)
+    fd.set('submitted_at',new Date().toISOString())
+    fd.set('contributor_name',author)
+    fd.set('details',details)
+    const ctrl=new AbortController()
+    const timer=setTimeout(()=>ctrl.abort(),95000)
+    try{
+     if(hasFiles){
+      for(let i=0;i<queuedFiles.length;i++){
+       const prepared=await prepareUploadFile(queuedFiles[i])
+       fd.append(i===0?'attachment':'attachment_'+(i+1),prepared.blob,prepared.name)
+      }
+      const res=await fetch(CONTRIBUTE_FALLBACK_UPLOAD,{method:'POST',referrerPolicy:'origin',body:fd,signal:ctrl.signal})
+      const text=await res.text()
+      if(!res.ok||/Make sure you open this page|Unable to submit form/i.test(text))throw new Error('HTTP '+res.status)
+     }else{
+      const res=await fetch(CONTRIBUTE_FALLBACK_AJAX,{method:'POST',referrerPolicy:'origin',headers:{Accept:'application/json'},body:fd,signal:ctrl.signal})
+      let body={}
+      try{body=await res.json()}catch{}
+      if(!res.ok||body.success==='false'||body.success===false)throw new Error(body.message||'HTTP '+res.status)
      }
-     throw new Error(msg)
-    }
+    }finally{clearTimeout(timer)}
    }
    showStatus(
     'ok',
