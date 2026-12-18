@@ -1,0 +1,103 @@
+'use strict'
+function albumsPage(){
+ const cats=[...uniq(A.map(a=>a.category)),'Video']
+ main.innerHTML=pageTitle('Albums','Family portraits, handwritten letters, old streets and pages from vital records.')+`<div class="filters">${field('aq','Album, caption or name',params.get('q')||'')}${select('category','Album type',[['','All albums'],...cats,['portraits',portraitLabel()]],params.get('group'))}</div><div id="arows"></div>`
+ function render(){
+  const q=$('#aq').value,group=$('#category').value,filtered=A.filter(a=>!group||a.category===group)
+  const results=filtered.filter(a=>matches(norm([a.title,a.desc,...a.ids.map(name)].join(' ')),q))
+  let hs=q.trim()?uniq(filtered.flatMap(a=>a.rows)).filter(h=>matches(norm([mediaText(h),...M[h].ids.map(name)].join(' ')),q)):[]
+  replaceQuery({q,group})
+  const videos=films.filter(f=>(!group||group==='Video')&&matches(norm([f.title,f.desc,'Armavir on film'].join(' ')),q))
+  const shelf=pictureShelf(q,group)
+  $('#arows').innerHTML=shelf+filmLinks(videos)+albumGrid(results)+(hs.length?section('Matching captions',photoGrid(hs.slice(0,120))):'')+(!results.length&&!hs.length&&!videos.length&&!shelf?empty():'')
+ }
+ $('#aq').oninput=debounce(render,130);$('#category').onchange=render;render()
+}
+function albumPage(slug){
+ const a=A.find(a=>a.slug===slug)
+ if(!a){albumsPage();return}
+ main.innerHTML=back('albums','All albums')+pageTitle(a.title,a.desc)+`<div class="fileSlide"><span class="count">${itemsCount(a.rows.length)}</span> <button type="button" class="secondary" data-photo="${a.rows[0]}" data-set="album/${a.slug}">${icon('next',18)} Browse album</button></div>`+photoGrid(a.rows,'album/'+slug)+section('People in this chapter',a.ids.length?profiles(a.ids):'')+section('From the family archive',docList(a.docs))
+}
+const viewer=$('#viewer')
+let currentSet=[],currentPhoto=0,scale=1,origin=''
+function showPhoto(h,set=''){
+ if(!M[h])return
+ const [group,id]=set.split('/')
+ let hs=group==='file'&&files[+id]?.gallery?files[+id].gallery:group==='person'&&P[id]?[...P[id].photos,...P[id].related||[]]:group==='home'?[F.building,F.couple,F.museum,F.lab]:group==='slides'?[F.hero,F.sisters,F.chile]:A.find(a=>a.slug===(id||M[h].albums[0]))?.rows||[h]
+ origin=set;currentSet=uniq(hs.includes(h)?hs:[h,...hs]);currentPhoto=currentSet.indexOf(h)
+ if(!viewer.open)viewer.showModal()
+ document.body.classList.add('locked')
+ photoSlide(0)
+}
+function photoSlide(delta){
+ currentPhoto=(currentPhoto+delta+currentSet.length)%currentSet.length
+ const h=currentSet[currentPhoto],m=M[h],a=A.find(a=>a.slug===m.albums[0])
+ scale=1
+ const st=R.findIndex(r=>r.pic===h)
+ viewer.innerHTML=`<div class="lightTop"><span>${currentPhoto+1} / ${currentSet.length}</span><div>${button('smaller','sub','Zoom out')}${button('original','fit','Fit to window')}${button('larger','add','Zoom in')}${button('close','close','Close')}</div></div>
+ <div class="lightStage">${currentSet.length>1?button('prev','left','Previous photo'):''}<div class="lightImage" tabindex="0">${img(h,m.caption,'',true)}</div>${currentSet.length>1?button('next','right','Next photo'):''}</div>
+ <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2><div>${m.mini?'<span>Recovered thumbnail</span>':''}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Archival record${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">In folder ${html(m.original||'')}</a>`:''}${st>=0?`<a href="#story/${st}">The story behind the photo</a>`:''}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${m.ids.map(k=>`<a href="#person/${k}">${html(name(k))}</a>`).join('')}${m.docs.filter(n=>B[n]).map(n=>`<a href="#read/${n}">${html(T[n])}</a>`).join('')}</div></div>`
+ if(delta)$('#viewer [data-act="'+(delta>0?'next':'prev')+'"]')?.focus({preventScroll:true})
+ else $('#viewer [data-act="close"]').focus({preventScroll:true})
+ let x=0,y=0
+ const view=$('.lightImage')
+ view.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY}
+ view.ontouchend=e=>{
+  let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y
+  if(scale===1&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))photoSlide(dx>0?-1:1)
+ }
+}
+function zoomPhoto(amount){
+ const el=$('.lightImage'),image=$('img',el),factor=Math.min(5,Math.max(1,scale+amount))
+ if(factor===1){scale=1;image.removeAttribute('style');image.className='';return}
+ const m=M[currentSet[currentPhoto]],initial=Math.min(el.clientWidth/m.w,el.clientHeight/m.height)
+ const fx=(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,fy=(el.scrollTop+el.clientHeight/2)/el.scrollHeight
+ scale=factor
+ image.className='zoomed'
+ image.style.width=m.w*initial*scale+'px';image.style.height=m.height*initial*scale+'px'
+ el.scrollLeft=el.scrollWidth*fx-el.clientWidth/2;el.scrollTop=el.scrollHeight*fy-el.clientHeight/2
+}
+viewer.onclose=()=>{document.body.classList.remove('locked');viewer.innerHTML=''}
+viewer.onclick=e=>{
+ if(e.target.closest('a')){viewer.close();return}
+ const cmd=e.target.closest('[data-act]')?.dataset.act
+ if(cmd==='next'||cmd==='prev')photoSlide(cmd==='next'?1:-1)
+ if(cmd==='larger'||cmd==='smaller')zoomPhoto(cmd==='larger'?.75:-.75)
+ if(cmd==='original')zoomPhoto(-10)
+ if(cmd==='close')viewer.close()
+ if(e.target.matches('.lightImage img'))zoomPhoto(scale>1?-10:1)
+}
+viewer.onkeydown=e=>{
+ if(['ArrowRight','ArrowLeft'].includes(e.key)&&scale===1){e.preventDefault();photoSlide(e.key==='ArrowRight'?1:-1)}
+ if(e.key==='+'||e.key==='=')zoomPhoto(.75)
+ if(e.key==='-')zoomPhoto(-.75)
+}
+function timeline(){
+ let rows=[]
+ for(let k of ids){
+  const p=P[k]
+  for(let [field,t,city] of [['birth','Birth','birthplace'],['death','Death','deathplace']]){
+   const y=year(p[field])
+   if(y)rows.push({origin:p.origins[field]|p.origins[city],year:+y,date:p[field],place:p[city],kind:t,title:name(k),to:'person/'+k,ids:[k]})
+  }
+ }
+ for(let e of E)if(e.t==='partner'&&year(e.date))rows.push({origin:e.dateOrigin||e.origin,year:+year(e.date),date:e.date,place:e.city,kind:'Wedding',title:name(e.a)+' and '+name(e.b),to:eventTarget(e,'tree/'+e.a+'/path/'+e.b),ids:[e.a,e.b]})
+ for(let item of V)rows.push({...item,kind:'Story',to:item.story!=null?'story/'+item.story:'read/'+item.doc})
+ const sortrow=r=>{const parts=r.date?.split(' ')||[],m=parts.at(-2),d=parts.at(-3);return r.year*10000+Math.max(0,['','JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'].indexOf(m))*100+(d?.length<3?+d||0:0)}
+ rows.sort((a,b)=>sortrow(a)-sortrow(b))
+ let places=uniq(rows.map(r=>r.place)).sort((a,b)=>a.localeCompare(b,'en')),categories=['Story','Birth','Wedding','Death']
+ main.innerHTML=pageTitle('Family timeline',`${rows[0].year} — ${rows.at(-1).year} · Events recorded in documents and memories.`,btn('stories','Read the stories','book','secondary'))+`<div class="filters">${field('tquery','Name or event',params.get('q')||'')}${select('era','Period',[['','All years'],['0','Before 1900'],['1','1900–1939'],['2','1940–1959'],['3','1960–1999'],['4','Since 2000']],params.get('era'))}${select('location','City',[['','All places'],...places],params.get('place'))}${select('kind','Event',[['','All events'],...categories],params.has('kind')?params.get('kind'):'Story')}</div><div id="events"></div>`
+ function render(){
+  const q=$('#tquery').value,era=$('#era').value,place=$('#location').value,kind=$('#kind').value
+  const arr=rows.filter(r=>(!era||String([1900,1940,1960,2000,9999].findIndex(x=>r.year<x))===era)&&(!place||r.place===place)&&(!kind||r.kind===kind)&&matches(norm([r.title,r.place,r.year,...r.ids.map(k=>cacheNames[k])].join(' ')),q))
+  replaceQuery({q,era,place,kind:kind||'all'})
+  let displayed=0
+  $('#events').innerHTML=arr.length?`<p class="resultCount">${plural(arr.length,'event','events','events')}</p><div class="timeline">${arr.map(r=>{
+   const show=displayed!==r.year;displayed=r.year
+   return `<div class="event"><time>${show?r.year:''}</time><a href="#${r.to}"><div><small>${provenance(r.origin)}${html([r.kind,year(r.date)&&r.date.length>4?dateText(r.date):'',r.place].filter(Boolean).join(' · '))}</small><h3>${html(r.title)}</h3></div>${r.pic?img(r.pic,r.title):icon('right',20)}</a></div>`
+  }).join('')}</div>`:empty('No events match the selected time and place. Try changing the filters.')
+ }
+ $('#tquery').oninput=debounce(render,130)
+ for(const el of $$('.filters select'))el.onchange=render
+ render()
+}

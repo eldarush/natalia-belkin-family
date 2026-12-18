@@ -1,0 +1,146 @@
+:root{--archive:#206344;--added:#235b99}
+#edition{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:min(calc(100% - var(--space)*2),var(--wide));margin-inline:auto;margin-block:7px -4px;min-height:32px;font:15px/1.45 var(--sans,"Segoe UI",Arial,sans-serif)}
+.originKey{max-width:min(660px,70%);position:relative;z-index:4}
+.originKey summary,.languages{display:flex;align-items:center;flex-wrap:wrap;gap:18px;list-style:none;cursor:pointer;min-height:34px}
+.originKey summary::-webkit-details-marker,.noteRefs summary::-webkit-details-marker{display:none}
+.originKey summary span{height:17px;width:17px;border-radius:50%;display:inline-grid;place-content:center;border:1px solid #a1a897;color:#354831;font-size:12px;margin-inline-start:-8px}
+.originKey[open] summary span{background:#24422d;color:white}
+.originKey p{background:#fffefb;margin:6px 0 0;border:1px solid #d2daca;padding:14px 18px;border-radius:10px;box-shadow:0 6px 18px #21392210}
+.languages{gap:2px;background:#efeee5;border-radius:7px;padding:2px;flex-wrap:nowrap}
+.languages button{padding:4px 11px;background:transparent;border:0;border-radius:5px;min-height:31px;font:500 15px/1.35 "Segoe UI",Arial,sans-serif;color:#3e5142;cursor:pointer}
+.languages button[aria-pressed="true"]{background:#244833;color:white}
+.languages button:not([aria-pressed="true"]):hover{background:#dfe7d8}
+.languages b{display:none;font-weight:600}
+.mark1{--tag:var(--archive)}
+.mark2{--tag:var(--added)}
+.mark3{--tag:linear-gradient(to bottom,var(--archive) 0 49.9%,var(--added) 50% 100%)}
+i.origin{display:inline-flex;align-items:center;vertical-align:middle;margin-inline-end:7px;font:500 13px/1.35 "Segoe UI",Arial,sans-serif;letter-spacing:normal;text-transform:none;color:var(--archive);white-space:nowrap;gap:6px;user-select:none}
+i.origin.written{margin:0}
+.originKey i.origin{font-size:15px}
+i.origin.mark2{color:var(--added)}
+i.origin.mark3{color:#294965}
+.origin i{display:inline-flex;align-items:center;gap:3px}
+.origin:not(.mark2) i:before,.origin:not(.mark1) i:after{content:'';width:9px;height:9px;border-radius:50%;background:var(--archive);display:block}
+.origin:not(.mark1) i:after{background:var(--added);border-radius:1px;width:8px;height:8px;transform:rotate(45deg);margin-inline:1px}
+.origin:not(.written){position:relative;top:-.05em}
+.noteLine{position:relative;padding-inline-start:21px;margin-block:0 1.3em}
+.noteLine:before,.node:after{content:'';position:absolute;inset-inline-start:0;top:4px;bottom:3px;width:3px;border-radius:3px;background:var(--tag)}
+.node:after{top:18%;bottom:18%;width:4px}
+.node.mark2{border-color:#5a85b3;background:#f4f9ff}
+.node.mark2.selected{outline:2px solid #275887}
+.edges [data-origin="2"]{stroke:var(--added)}
+.edges [data-origin="1"]{stroke:var(--archive)}
+.edges [data-origin="3"]{stroke:var(--archive)}
+.edges [data-origin="3"].mixed{stroke:var(--added);stroke-dasharray:6 6}
+.prose .noteLine p{margin:0 0 4px}
+.noteRefs{font:15px/1.5 "Segoe UI",Arial,sans-serif}
+.noteRefs summary{width:fit-content;cursor:pointer;display:flex;gap:4px;align-items:center;list-style:none}
+.noteRefs[open] summary svg{transform:rotate(90deg)}
+.noteRefs div{margin-top:6px;padding-inline-start:12px}
+.noteRefs a{display:block;padding-block:4px;text-decoration:underline;text-decoration-color:#8ea098;text-underline-offset:3px}
+.personIntro .nameSource{margin:0 0 9px;display:flex;align-items:center;gap:5px}
+.lifedates bdi{display:inline}
+.lifedates .origin i,.lifedates .origin{display:inline-flex}
+.lifedates .origin{margin-inline-end:6px}
+#edition :focus-visible{outline:3px solid #886328;outline-offset:2px}
+.storycard i.origin,.bookcard i.origin{vertical-align:middle}
+@media(max-width:690px){
+ #edition{font-size:13px}
+ .languages b{display:inline}
+ .languages span{display:none}
+ .languages button{padding:4px 7px;font-size:13px;min-height:32px}
+ .originKey summary{gap:10px;row-gap:1px}
+ .originKey i.origin{font-size:13px;gap:5px}
+ .originKey summary span{display:none}
+ .noteLine{padding-inline-start:15px}
+}
+@media(max-width:480px){
+ .originKey summary{flex-direction:column;align-items:flex-start;gap:1px}
+ .originKey[open] p{width:calc(100vw - 2 * var(--space))}
+}
+@media print{#edition .languages{display:none}.noteLine{break-inside:avoid}.origin i,.noteLine:before{print-color-adjust:exact}}
+
+
+.translated,.compareText{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;column-gap:15px;row-gap:7px;color:#4d604d;font:14px/1.45 "Segoe UI",Arial,sans-serif;margin-block:14px}
+.translated{border-block-start:1px solid #d3d9c9;padding-block-start:10px}
+.translated a:last-child,.translations a{text-decoration:underline;text-underline-offset:3px}
+body>.translated{max-width:var(--wide);margin-inline:auto;padding-inline:var(--space)}
+.compareText{max-width:1000px;margin-inline:auto;background:#ebeede;padding:10px 16px;border-radius:8px}
+.compareText button{font-size:15px}
+.russianText{font:normal .95em/1.6 Georgia,"Times New Roman",serif;text-align:left;color:#354636;border-inline-start:2px solid #9bac94;padding-inline-start:17px;margin-block:-.4em 1.5em;white-space:pre-line}
+.originalFile{font-size:16px;color:var(--muted);overflow-wrap:anywhere}
+.documentMark{margin-block:.4rem .7rem}
+html[lang=en] .herotext h1{font-size:clamp(55px,5.1vw,98px);letter-spacing:-.045em}
+html[dir=rtl] {--serif:"Noto Serif Hebrew","Times New Roman",serif;--sans:"Segoe UI",Arial,sans-serif}
+html[dir=rtl] body,html[dir=rtl] button,html[dir=rtl] input,html[dir=rtl] select{font-family:"Segoe UI",Arial,sans-serif}
+html[dir=rtl] :is(h1,h2,h3,.brand,.prose,.noteLine p,.node strong,.profile strong,.openingNote blockquote,.herotext p,.life,.readerTitle){letter-spacing:0;font-family:"Times New Roman",David,serif;line-height:1.2}
+html[dir=rtl] :is(.prose,.prose p,.noteLine p,.readerTitle p){line-height:1.68}
+html[dir=rtl] :is(.profile,.pickresults button,.fileRow,.itemFile,.node,.noteLine,.personal,.hit,.mapKin button,.sourceUrl,.treepanel,.bookcard,.storycard,.readlayout,.toc a,.treeTools,.treeaside,.personIntro,.provenance,.edgeref,.filters input,.catalogue,.entryText,.noteRefs,.sourceIndex){text-align:start}
+html[dir=rtl] .herotext h1{font-size:clamp(56px,6.4vw,112px)}
+html[dir=rtl] .heroart{direction:ltr}
+html[dir=rtl] .heroart .legend{direction:rtl}
+html[dir=rtl] .heroart .behind{transform:rotate(-10deg);left:2%;right:auto}
+html[dir=rtl] .heroart .script{transform:rotate(-18deg);left:2%}
+html[dir=rtl] .heroart .paper{margin-left:auto}
+html[dir=rtl] .heroart .legend{padding-inline:2% 0;margin-left:auto}
+html[dir=rtl] .heroart{padding-inline:0 1%}
+html[dir=rtl] .herotext{padding-inline:1% 0}
+html[dir=rtl] .personIntro>div:first-child{float:right;margin-inline:0 22px}
+html[dir=rtl] :is(.actions,.profile,.noteLine,.lifedates,.bookcard,.event,.mini,.doc,.atlasbar){direction:rtl}
+html[dir=rtl] :is(.treeTools,.viewport,.atlasWrap,.plot,.edges,.atlasControl,video,.dots){direction:ltr}
+html[dir=rtl] .treeTools .ib{direction:ltr}
+html[dir=rtl] .node{direction:rtl}
+html[dir=rtl] :is(.back,.more,.featureLinks a,.doc,.noteRefs summary,.profileBox a,.crumbs,.event a,.sourceStory,.toc a,.featureLinks a,.personalTime a) svg:last-child,html[dir=rtl] .back svg{transform:scaleX(-1)}
+html[dir=rtl] .noteRefs[open] summary svg{transform:rotate(90deg)}
+html[dir=rtl] :is(.personIntro small,.lifedates small,.noteRefs summary,.profile small,.eyebrow,.storyintro small,.bookcard small){letter-spacing:0}
+html[dir=rtl] .russianText{font:normal .95em/1.6 Georgia,"Times New Roman",serif;direction:ltr}
+html[dir=rtl] .noteLine{padding-inline:20px 0}
+html[dir=rtl] .life,html[dir=rtl] .node small{unicode-bidi:isolate;direction:ltr;text-align:right}
+html[dir=rtl] .profile small{unicode-bidi:plaintext}
+html[dir=rtl] #viewer .ib{direction:ltr}
+html[dir=rtl] .readerTitle{margin-inline:auto}
+@media(max-width:720px){
+ html[lang=en] .herotext h1{font-size:clamp(43px,10.8vw,60px)}
+ html[dir=rtl] .herotext h1{font-size:clamp(48px,12vw,70px)}
+ html[dir=rtl] .personIntro>div:first-child{margin-inline:0 14px}
+}
+@media(max-width:1100px) and (min-width:981px){
+ html[lang=en] #header{gap:6px}
+ html[lang=en] #menu{gap:9px}
+}
+
+
+
+.event a,.event a>div,.event h3,.event small{min-width:0;overflow-wrap:anywhere}
+html[dir=rtl] .event a{padding-inline:32px 0;border-left:0;border-right:1px solid var(--moss)}
+html[dir=rtl] .event a::before{left:auto;right:-6px}
+html[dir=rtl] .event time{text-align:left}
+@media(max-width:600px){html[dir=rtl] .event a{padding-inline:15px 0}html[dir=rtl] .event a::before{left:auto;right:-4.5px}}
+@media(max-width:360px){.event{grid-template-columns:48px minmax(0,1fr)}.event a{flex-wrap:wrap}.event a>div{flex:1 1 135px}.event a img{width:62px}}
+
+
+.ruCompare{font-size:1rem;margin-block:10px 22px;min-width:0;overflow-wrap:anywhere}.ruCompare summary{font-weight:600;color:var(--green,#206344);cursor:pointer;padding-block:6px;width:fit-content}.ruCompare summary:hover{text-decoration:underline}.ruCompare p{margin-block:9px;line-height:1.56}.citationCompare{margin-block:2px 15px;font-size:.93rem}.ruCompare .russianText{text-align:left}.ruCompare .russianText p{font-size:1.05rem}
+
+
+.readerTitle .printOriginal{display:grid;justify-content:center;gap:.45em;margin:1.45rem auto 0;max-width:38rem}
+.readerTitle .printOriginal a{white-space:normal;line-height:1.55;display:block;padding:.6rem 1.1rem;border-radius:.45rem;border:1px solid currentColor}
+.readerTitle .printOriginal small{font-size:.82rem;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.45}
+
+
+
+/* Keep the entire sheet intact. The page viewer shows the printed part of each scan. */
+@supports (object-view-box:inset(0%)) {
+ img[src$="bbf5a22045b59a93.webp"] {object-view-box:inset(19% 27.8% 36% 42%);aspect-ratio:1/1.15}
+ img[src$="92f9dd69f045297f.webp"] {object-view-box:inset(24% 34.6% 31.6% 32.8%);aspect-ratio:1/1.05}
+ :is(.profilephoto,.faceWrap) img[src$="bbf5a22045b59a93.webp"],
+ img:is(.avatar,.face)[src$="bbf5a22045b59a93.webp"] {object-view-box:inset(39% 35.3% 53.1% 58.6%);aspect-ratio:1}
+}
+
+.picIndex,.takeaway,.takeaway a,.picSource>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.picIndex,.takeaway a,.picSource>div a {font-size:.93rem;color:#21557f;font-weight:600}.picIndex{width:fit-content;padding:12px 0;margin-block:6px 15px}.picIndex b,.shelf b{color:var(--ink);font-variant-numeric:tabular-nums}.picSource{border-block-start:1px solid #c7d3cc;padding:12px 0 19px;min-width:0;overflow-wrap:anywhere}.picSource .sourceUrl{border:none}.picSource>div a,.takeaway a{padding:.65em .75em;background:#edf2f7;border-radius:8px;text-decoration:underline;text-underline-offset:3px}.picSource>div{gap:6px;margin-top:5px}.shelf p{line-height:1.6;max-width:48rem}.picSources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px 28px;margin:20px 0}.takeaway{margin:18px 0 0;gap:10px}.takeaway a{min-height:44px;color:#1a5545;background:#e7f1ea}.elsewhere .sourceUrl{overflow-wrap:anywhere}.picIndex:hover,.picSource>div a:hover,.takeaway a:hover{text-decoration:underline;text-decoration-thickness:2px}
+[dir=rtl] .picIndex svg{transform:scaleX(-1)}
+
+
+.lightLegend{--archive:#8de3ae;--added:#94c6ff}
+.lightLegend h2 .origin{margin-inline-end:10px}
+.lightLegend a .origin{margin-inline-end:3px}
+

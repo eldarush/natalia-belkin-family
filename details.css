@@ -1,0 +1,114 @@
+/* People, albums and family stories */
+.profiles,.familygroups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--gap)}
+.profile{display:flex;align-items:center;text-align:left;gap:15px;min-height:102px;border-bottom:1px solid var(--line);padding:15px 0}
+.profile strong,.profile small{display:block;font-weight:400;overflow-wrap:anywhere}
+.profile strong{font:normal clamp(20px,1.5vw,25px)/1.13 var(--serif);color:var(--forest);text-wrap:pretty}
+.profile small{font-size:.86rem;margin:4px 0}
+.avatar,.face{border-radius:50%;width:65px;height:65px;object-fit:cover;object-position:center 30%;flex-shrink:0}
+.initials{display:grid;place-items:center;color:var(--olive);background:#e7ebdc;font:400 1.4rem/1 var(--serif)}
+.personIntro{display:grid;grid-template-columns:min(23vw,270px) minmax(0,1fr);gap:clamp(30px,4vw,70px);align-items:center;max-width:1190px;margin:0 auto 42px}
+.personIntro .face,.profilephoto img{width:100%;height:auto;border-radius:5px;aspect-ratio:.82;object-fit:cover;object-position:50% 25%}
+.personIntro .initials{font-size:5rem}
+.personIntro h1{font-size:clamp(37px,3.9vw,62px)}
+.alt{color:#606751;font:italic 1.3rem/1.4 var(--serif);margin:10px 0}
+.lifedates{display:flex;gap:12px 35px;flex-wrap:wrap;border-top:1px solid var(--line);padding:17px 0;margin:17px 0}
+.lifedates small,.lifedates span{display:block}
+.lifedates span{font:400 clamp(21px,1.5vw,24px)/1.38 var(--serif);margin-top:3px}
+.prose{font:400 clamp(21px,1.55vw,25px)/1.55 var(--serif);color:#2b3026;max-width:76ch}
+.prose p{margin:0 0 .9em}
+.prose a:not(.primary,.secondary){text-decoration:underline}
+.bio{max-width:1000px;margin:0 auto 50px}
+.familygroups{grid-template-columns:repeat(3,minmax(0,1fr));gap:38px var(--gap);border-top:1px solid var(--line);padding-top:28px}
+.familygroups h2{font-size:2rem}
+.relative{display:flex;gap:7px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.relative .profile{border:none;flex:1}
+.provenance{margin-top:50px;padding-top:26px;border-top:1px solid var(--line);color:var(--grey)}
+.provenance p{margin-top:10px}
+.provenance details{margin-top:12px}
+.edgeref{margin-top:14px;border-left:1px solid var(--moss);padding-left:14px}
+.edgeref div{display:flex;gap:8px 15px;flex-wrap:wrap;font-size:.91rem}
+.edgeref a,.via a{text-decoration:underline;text-underline-offset:3px;color:var(--forest)}
+.albumgrid{row-gap:42px}
+.albumcard img,.photogrid img{width:100%;aspect-ratio:1.35;object-fit:cover;object-position:center 30%;background:#e5dfd1}
+.albumcard h3{margin:14px 0 5px}
+.photogrid figcaption{font-size:clamp(17px,1.28vw,21px);overflow-wrap:anywhere}
+.photogrid img{aspect-ratio:1.25;object-fit:contain;background:#eee9df}
+.stories,.shelf,.sourcelist,.doclist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.stories{row-gap:35px}
+.storycard{display:grid;grid-template-columns:30% minmax(0,1fr);gap:18px;border-top:1px solid var(--line);padding-top:20px}
+.storycard img,.emblem{width:100%;aspect-ratio:.9;object-fit:cover;object-position:50% 23%;background:#eee8db}
+.emblem{display:grid;place-items:center}
+.emblem img{width:65%;height:auto;object-fit:contain;background:transparent}
+.storycard p,.bookcard p,.hit p{margin-top:9px;font:400 clamp(18px,1.26vw,21px)/1.38 var(--serif);color:#4d5347}
+.storycard p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.storycard h3{font-size:clamp(22px,1.65vw,27px)}
+.storyintro{display:grid;grid-template-columns:1.4fr 1fr;gap:6vw;align-items:center;max-width:1250px;margin:20px auto}
+.storyintro.solo{grid-template-columns:1fr;max-width:850px}
+.storyintro h1{font-size:clamp(42px,3.65vw,59px);margin:12px 0 22px}
+.storyintro img{width:auto;max-height:550px;margin:auto}
+.storyintro figure{text-align:center}
+.storyintro figcaption{font-size:1.12rem}
+.storyintro .vertical{max-width:345px;margin:auto}
+.doclist,.sourcelist{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.sourcelist>*,.doc{padding:19px 0;border-bottom:1px solid var(--line)}
+.sourceUrl{display:block;overflow-wrap:anywhere}
+.sourceUrl strong,.sourceIndex strong{font:400 clamp(22px,1.6vw,26px)/1.2 var(--serif);color:var(--forest)}
+.sourceUrl strong svg,.sourceStory svg,.toc a svg{display:inline-block;vertical-align:middle;margin-left:4px}
+.sourceUrl span{display:block;font-size:.94rem;color:var(--grey);margin-top:.55em}
+.sourceStory{display:block;color:var(--olive);margin-top:10px;font-size:.91rem;text-decoration:underline;text-underline-offset:4px}
+.doc{display:flex;align-items:center;gap:12px;color:var(--forest);font:400 1.24rem/1.25 var(--serif)}
+.doc span{flex:1}
+.project{border-top:1px solid var(--line)}
+.project summary{font:400 1.4rem var(--serif);padding:18px 0;color:var(--forest)}
+#sourceRows{margin-top:25px}
+.about{margin:auto}
+.about h1,.about h2{margin:22px 0}
+.about h2{font-size:1.6em}
+.about .actions{margin-top:25px}
+.timeline{width:min(950px,100%);margin:auto}
+.event{display:grid;grid-template-columns:110px 1fr;gap:22px}
+.event time{padding-top:22px;font:400 2.2rem/1.25 var(--serif);color:var(--forest);text-align:right}
+.event a{display:flex;align-items:center;justify-content:space-between;gap:20px;border-left:1px solid var(--moss);padding:24px 0 24px 32px;position:relative}
+.event a::before{content:"";position:absolute;left:-6px;top:38px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 5px var(--paper);background:var(--olive)}
+.event h3{margin-top:4px}
+.event img{width:120px;height:85px;object-fit:cover;object-position:50% 34%;flex-shrink:0}
+#viewer{background:#121d17f7;color:#f9f6ed;width:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0;overflow:hidden}
+#viewer[open]{display:flex;flex-direction:column;justify-content:center}
+#viewer::backdrop{background:#1b231e}
+#viewer .ib{color:#fcfaef;width:48px;height:48px}
+#viewer .ib:hover{background:#ffffff24}
+.lightTop,.lightTop>div,.lightStage{display:flex;align-items:center}
+.lightTop{justify-content:space-between;padding:8px 1.5%}
+.lightStage{flex:1;height:0;gap:14px;padding:0 1%}
+.lightImage{width:100%;height:100%;overflow:auto;display:flex;overscroll-behavior:contain;scrollbar-color:#727868 #1f251b}
+.lightImage img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;margin:auto;flex-shrink:0}
+.lightImage .zoomed{cursor:zoom-out;max-width:none;max-height:none}
+.lightLegend{padding:18px 5% 24px;text-align:center;overflow:auto;max-height:25vh}
+.lightLegend h2{font-size:clamp(22px,1.7vw,30px);color:#fffef6}
+.lightLegend div{display:flex;gap:8px 20px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.lightLegend a{color:#e2e6d4;text-decoration:underline;text-underline-offset:4px;font-size:.92rem}
+.lightLegend a:hover{color:white}
+.storycard,.storycard>*,.bookcard,.sourceUrl,.sourceIndex,.profile,.profile>span,.doc,.albumcard,.treemain,.personIntro>*,.sectionTitle>*{min-width:0;overflow-wrap:anywhere}
+.storycard>img{max-width:100%}
+.storycard h3,.storycard p,.bookcard h3{overflow-wrap:anywhere}
+.biography{max-width:1100px;margin:0 auto 46px}
+.biography .bio{margin:0 auto 24px;max-width:100%}
+.personal{border-top:1px solid var(--line);padding:12px 0}
+.evidenceMenu{border-bottom:1px solid var(--line)}
+.personal summary{font:400 clamp(21px,1.6vw,26px)/1.45 var(--serif);color:var(--forest);padding:4px 0}
+.personal summary::marker{font-size:.7em}
+.personal summary small{display:inline-block;padding-left:.45rem;font:normal .85rem/1.3 var(--ui)}
+.routeText{padding:14px 0 22px;font:400 1.16rem/1.7 var(--serif)}
+.routeText a,.personalTime a{color:var(--forest);text-decoration:underline;text-decoration-color:#aaa993;text-underline-offset:4px}
+.routeText>span{color:#778069}
+.personalTime>div{display:flex;align-items:baseline;gap:24px;border-top:1px solid #e2e0d8;padding:9px 0;margin-left:15px}
+.personalTime time{font:400 1.25rem var(--serif);color:var(--olive)}
+.personalTime>div small{display:block;margin-top:6px}
+.personalTime svg{display:inline;vertical-align:middle}
+.bookmentions{margin-left:17px}
+.bookmentions summary{font-size:1.2rem;line-height:1.45}
+.bookmentions .hit{padding:12px 0}
+.personal .sourcelist{margin-bottom:12px}
+.personal[open]>summary{margin-bottom:10px}
+
+
