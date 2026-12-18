@@ -15,7 +15,7 @@ const EDITIONS = [
  { lang: 'en', file: path.join(ROOT, 'en', 'data.js') },
  { lang: 'he', file: path.join(ROOT, 'he', 'data.js') },
 ]
-const VALID_KINDS = new Set(['correction', 'document', 'addition', 'note'])
+const VALID_KINDS = new Set(['correction', 'document', 'addition', 'note', 'gap_answer'])
 const SAFE_FILE_EXT = /\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
 
 export function loadArchive(filePath) {
