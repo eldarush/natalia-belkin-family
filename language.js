@@ -79,6 +79,7 @@ function localFolder(id){
  return `<a class="textbtn" target="_blank" rel="noopener noreferrer" href="${html(path)}">${icon('link',18)} ${loc('Открыть исходную папку','Open original folder','פתיחת התיקייה המקורית')}</a>`
 }
 function editionContext(route,id){
+ document.querySelectorAll('aside.translated,details.ruCompare').forEach(el=>el.remove())
  if(route==='about'){
   const title=loc('Три языка','Three languages','שלוש שפות')
   const msg=loc('Русский текст служит основой для чтения. В английской и ивритской версиях имена, заголовки и отдельные письма переведены и отредактированы вручную. Длинные тексты и описания переведены также с помощью локальных языковых моделей. В переводах возможны ошибки в именах и смысле. В читальне рядом с каждым абзацем можно открыть русский текст. Сканированные документы и фильмы сохранены на исходном языке.','The reading edition is based on the Russian archive. Names, titles and selected letters have been translated and edited individually. Longer texts and descriptions also use local machine translation. Names and wording may be rendered imperfectly. Compare a passage with the Russian text in the reader. Scans and films keep their original language.','המהדורה מבוססת על הארכיון ברוסית. שמות, כותרות ומכתבים נבחרים תורגמו ונערכו בנפרד. לתרגום טקסטים ארוכים ותיאורים נעשה שימוש גם בתרגום מכונה מקומי. ייתכנו שגיאות בשמות ובניסוח. בחדר הקריאה אפשר להציג את הנוסח הרוסי לצד כל פסקה. הסריקות והסרטים נשמרו בשפת המקור.')
@@ -89,7 +90,7 @@ function editionContext(route,id){
   if(h)h.insertAdjacentHTML('afterend',`<div class="documentMark">${provenance(1,true)}</div>`)
  }
  if(language==='ru')return
- const anchor=route==='person'?$('.biography'):route==='story'?$('.storyintro .prose'):route==='home'?$('#foot'):null
+ const anchor=route==='person'?$('.biography'):route==='story'?$('.storyintro .prose'):route==='read'?null:$('#foot')
  if(anchor){
   const link=document.createElement('aside')
   link.className='translated'

@@ -257,6 +257,8 @@ function main() {
    for (const cg of spec.closeGaps) {
     const target = data.gaps.find(g => String(g.id).toUpperCase() === String(cg.id).toUpperCase())
     if (!target) throw new Error(`[${lang}] Unknown gap ID in closeGaps: ${cg.id}`)
+    if (target.status !== 'open') throw new Error('Question already closed: ' + target.id)
+    if (!cg.resolution?.[lang]?.trim()) throw new Error('Missing translated resolution for ' + target.id)
     target.status = 'closed'
     target.closedBy = id
     target.closedDate = cg.date || spec.date

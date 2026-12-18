@@ -4,7 +4,6 @@ const CONTRIBUTE_APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycby3Rqw
 const CONTRIBUTE_MAX_FILES=15
 const CONTRIBUTE_MAX_FILE_BYTES=25*1024*1024
 const CONTRIBUTE_ALLOWED_EXT=/\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
-
 async function prepareUploadFile(file){
  // Re-encoding images through Canvas strips client-side EXIF/GPS metadata before upload.
  if(!/\.(webp|jpe?g|png)$/i.test(file.name))return {blob:file,name:file.name,mimeType:file.type||'application/octet-stream'}
@@ -73,7 +72,6 @@ async function postAppsScript(payload,timeoutMs=45000){
   clearTimeout(timer)
  }
 }
-
 function getContributions(){
  return Array.isArray(window.ARCHIVE?.contributions)?window.ARCHIVE.contributions:[]
 }
@@ -98,12 +96,7 @@ function getGaps(){
 function gapById(id){
  if(!id)return null
  const key=String(id).toUpperCase()
- return getGaps().find(g=>String(g.id).toUpperCase()===key)||null
-}
-function gapBranchLabel(b){
- if(b==='mother')return loc('Линия матери (Мария)','Mother’s side (Maria)','צד האם (מריה)')
- if(b==='father')return loc('Линия отца (Раффи)','Father’s side (Raffy)','צד האב (רפי)')
- return loc('Обе линии','Both sides','שני הצדדים')
+ return getGaps().find(g=>g.status==='open'&&String(g.id).toUpperCase()===key)||null
 }
 function gapCategoryLabel(c){
  const map={
@@ -127,68 +120,52 @@ function personGapsBlock(k){
  const listG=getGaps().filter(g=>g.status==='open'&&(g.ids||[]).includes(k))
  if(!listG.length)return ''
  const title=loc('Что ещё предстоит уточнить','Open questions to verify','שאלות פתוחות לאימות')
- return `<div class="gapInlineBlock"><h4>${html(title)}</h4><ul>${listG.map(g=>`<li><strong>${html(g.id)}</strong>: ${html(g.question)} <a class="gapReplyLink" href="#contribute?gap=${html(g.id)}&person=${html(k)}">${html(loc('Ответить','Answer','מענה'))}</a></li>`).join('')}</ul></div>`
+ return `<div class="gapInlineBlock"><h4>${html(title)}</h4><ul>${listG.map(g=>`<li><strong>${html(g.id)}</strong>: ${html(g.question)} <a class="gapReplyLink" href="#contribute?gap=${html(g.id)}&type=gap_answer&person=${html(k)}">${html(loc('Ответить','Answer','מענה'))}</a></li>`).join('')}</ul></div>`
 }
 function gapsPage(){
- const all=getGaps()
- const openList=all.filter(g=>g.status==='open')
- const closedList=all.filter(g=>g.status==='closed')
- const motherOpen=openList.filter(g=>g.branch==='mother'||g.branch==='both').length
- const fatherOpen=openList.filter(g=>g.branch==='father'||g.branch==='both').length
- const initStatus=params.get('status')||'open'
- const initBranch=params.get('branch')||''
+ const openList=getGaps().filter(g=>g.status==='open')
  const initCat=params.get('cat')||''
- const initQ=params.get('q')||''
- const statusOpts=[['open',loc('Открытые вопросы','Open questions','שאלות פתוחות')],['closed',loc('Закрытые','Closed','שאלות שנסגרו')],['all',loc('Все','All','הכל')]]
- const branchOpts=[['',loc('Обе ветви','Both sides','שני הצדדים')],['mother',gapBranchLabel('mother')],['father',gapBranchLabel('father')],['both',gapBranchLabel('both')]]
+ const initQ=params.get('q')||params.get('gap')||''
+ const priorities=[['',loc('Любая важность','All priorities','כל רמות העדיפות')],...['high','medium','low'].map(p=>[p,gapPriorityLabel(p)])]
  const catOpts=[['',loc('Все темы','All topics','כל הנושאים')],['dates',gapCategoryLabel('dates')],['kinship',gapCategoryLabel('kinship')],['identity',gapCategoryLabel('identity')],['photo',gapCategoryLabel('photo')],['document',gapCategoryLabel('document')],['place',gapCategoryLabel('place')],['story',gapCategoryLabel('story')],['verification',gapCategoryLabel('verification')]]
  main.innerHTML=back('home',loc('Главная','Home','בית'))+
  pageTitle(
-  loc('Открытые вопросы и пробелы','Open questions & unverified gaps','שאלות פתוחות ופערים לאימות'),
-  loc('Места в семейном древе, которые пока не удалось подтвердить по документам и открытым архивам. Вы можете ответить на любой вопрос — ответ придёт на проверку по почте, добавится с вашим именем, а вопрос автоматически закроется.','Places in the family archive that could not yet be verified from documents or public records. Click Answer on any item to send what you know via the same reviewed submission form — once verified, your name is credited and the gap closes automatically.','מקומות בארכיון המשפחתי שטרם ניתן היה לאמת ממסמכים או מארכיונים גלויים. לחצו על ״לשליחת תשובה״ כדי למלא פרטים באותו טופס בדיקה — לאחר אימות שמכם יופיע והפער ייסגר אוטומטית.'),
-  btn('contribute?type=gap_answer',loc('Предложить уточнение','Submit an answer','שליחת מידע'),'edit')
+  loc('Открытые вопросы','Open questions','שאלות פתוחות'),
+  loc('Узнали кого-то на снимке или помните семейную историю? Выберите вопрос и расскажите, откуда вы это знаете. После проверки мы добавим сведения в архив.','Recognize a face or remember a family story? Choose a question and tell us how you know. We’ll add verified details to the archive.','זיהיתם מישהו בתצלום או נזכרתם בסיפור משפחתי? בחרו שאלה וספרו לנו מה מקור המידע. לאחר בדיקה נוסיף את הפרטים לארכיון.'),
+  btn('contribute?type=addition',loc('Дополнить архив','Contribute to the archive','הוספה לארכיון'),'edit')
  )+
- `<div class="gapStats">
-   <div class="gapStat"><strong>${size(openList.length)}</strong><span>${html(loc('Открыто','Open','פתוחות'))}</span></div>
-   <div class="gapStat"><strong>${size(closedList.length)}</strong><span>${html(loc('Закрыто','Closed','נסגרו'))}</span></div>
-   <div class="gapStat"><strong>${size(motherOpen)}</strong><span>${html(loc('Линия матери (Мария)','Mother’s side (Maria)','צד האם (מריה)'))}</span></div>
-   <div class="gapStat"><strong>${size(fatherOpen)}</strong><span>${html(loc('Линия отца (Раффи)','Father’s side (Raffy)','צד האב (רפי)'))}</span></div>
-  </div>
-  <div class="filters">
+ `<div class="filters">
    ${field('gQ',loc('Имя, фамилия, город, номер вопроса…','Name, surname, place, gap ID…','שם, משפחה, עיר, מזהה…'),initQ)}
-   ${select('gStatus',loc('Статус','Status','מצב'),statusOpts,initStatus)}
-   ${select('gBranch',loc('Ветвь','Side','ענף'),branchOpts,initBranch)}
+   ${select('gPriority',loc('Важность','Priority','עדיפות'),priorities,params.get('priority')||'')}
    ${select('gCat',loc('Тема','Topic','נושא'),catOpts,initCat)}
   </div>
-  <p class="resultCount" id="gCount" aria-live="polite"></p>
   <div id="gList" class="gapGrid"></div>`
  function render(){
-  const q=$('#gQ').value,st=$('#gStatus').value,br=$('#gBranch').value,cat=$('#gCat').value
-  const found=all.filter(g=>{
-   if(st!=='all'&&g.status!==st)return false
-   if(br&&g.branch!==br&&!(br!=='both'&&g.branch==='both'))return false
+  const q=$('#gQ').value.trim(),priority=$('#gPriority').value,cat=$('#gCat').value
+  const found=openList.filter(g=>{
+   if(priority&&(g.priority||'medium')!==priority)return false
+   if(/^G[0-9]+$/i.test(q)&&g.id!==q.toUpperCase())return false
    if(cat&&g.category!==cat)return false
-   const hay=norm([g.id,g.title,g.question,g.context,g.resolution,...(g.ids||[]).map(k=>cacheNames[k]||k)].join(' '))
+   const hay=norm([g.id,g.title,g.question,g.context,...(g.ids||[]).map(k=>cacheNames[k]||k)].join(' '))
    return matches(hay,q)
   })
   const order={high:0,medium:1,low:2}
-  found.sort((a,b)=>(a.status===b.status?((order[a.priority]??1)-(order[b.priority]??1)||(+a.id.slice(1)-+b.id.slice(1))):(a.status==='open'?-1:1)))
-  replaceQuery({q,status:st==='open'?'':st,branch:br,cat})
-  $('#gCount').textContent=plural(found.length,loc('вопрос','question','שאלה'),loc('вопроса','questions','שאלות'),loc('вопросов','questions','שאלות'))
-  if(!found.length){$('#gList').innerHTML=empty(loc('По выбранным фильтрам вопросов нет.','No matching questions found.','לא נמצאו שאלות מתאימות.'));return}
+  found.sort((a,b)=>(order[a.priority]??1)-(order[b.priority]??1)||(+a.id.slice(1)-+b.id.slice(1)))
+  replaceQuery({q,priority,cat})
+  if(!found.length){
+   $('#gList').innerHTML=empty(openList.length?loc('По выбранным фильтрам вопросов нет.','No matching questions found.','לא נמצאו שאלות מתאימות.'):loc('Пока нет открытых вопросов.','There are no open questions right now.','כרגע אין שאלות פתוחות.'))
+   return
+  }
   $('#gList').innerHTML=found.map(g=>{
    const ppl=(g.ids||[]).filter(k=>P[k])
    const pics=(g.media||[]).filter(h=>M[h])
    const docs=(g.docs||[]).filter(n=>T[n])
    const primaryPerson=ppl[0]||''
-   const cObj=g.closedBy?contributionById(g.closedBy):null
-   return `<article class="gapCard ${g.status==='closed'?'closed':'open'} pri-${html(g.priority||'medium')}">
+   return `<article class="gapCard pri-${html(g.priority||'medium')}">
     <div class="gapMeta">
      <span class="gapId">${html(g.id)}</span>
-     <span class="gapStatus ${html(g.status)}">${html(g.status==='closed'?loc('Закрыт','Closed','סגור'):loc('Открыт','Open','פתוח'))}</span>
-     <span class="gapTag">${html(gapBranchLabel(g.branch))}</span>
      <span class="gapTag">${html(gapCategoryLabel(g.category))}</span>
-     ${g.status==='open'?`<span class="gapPri pri-${html(g.priority||'medium')}">${html(gapPriorityLabel(g.priority))}</span>`:''}
+     <span class="gapPri pri-${html(g.priority||'medium')}">${html(gapPriorityLabel(g.priority))}</span>
     </div>
     <h3>${html(g.title)}</h3>
     <p class="gapQuestion">${html(g.question)}</p>
@@ -196,14 +173,12 @@ function gapsPage(){
     ${ppl.length?`<div class="gapLinks">${ppl.map(k=>`<a class="gapChip" href="#person/${html(k)}">${html(name(k))}${years(k)?` <small>${html(years(k))}</small>`:''}</a>`).join('')}</div>`:''}
     ${pics.length?`<div class="gapThumbs">${pics.slice(0,4).map(h=>viewPhoto(h,M[h]?.caption||g.title,'gap/'+g.id)).join('')}</div>`:''}
     ${docs.length?`<div class="gapDocs">${docs.map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${icon('book',15)} ${html(T[n])}</a>`).join('')}</div>`:''}
-    ${g.status==='closed'?`<div class="gapResolved">${provenance(cObj?4:2)}<div><strong>${html(loc('Закрыто','Resolved','נסגר'))}${g.closedDate?' · '+html(g.closedDate):''}</strong><p>${html(g.resolution||'')}</p>${cObj?`<a href="#contribution/${html(cObj.id)}">${html(loc('Открыть вклад ','View contribution ','לפתיחת התרומה ')+cObj.id+' · '+cObj.author)}</a>`:''}</div></div>`:
-    `<div class="gapAction"><a class="primary" href="#contribute?gap=${html(g.id)}&type=gap_answer${primaryPerson?'&person='+html(primaryPerson):''}">${icon('edit',17)} ${html(loc('Заполнить / ответить','Fill in / answer','למילוי תשובה'))}</a></div>`}
+    <div class="gapAction"><a class="primary" href="#contribute?gap=${html(g.id)}&type=gap_answer${primaryPerson?'&person='+html(primaryPerson):''}">${icon('edit',17)} ${html(loc('Заполнить / ответить','Fill in / answer','למילוי תשובה'))}</a></div>
    </article>`
   }).join('')
  }
  $('#gQ').oninput=debounce(render,120)
- $('#gStatus').onchange=render
- $('#gBranch').onchange=render
+ $('#gPriority').onchange=render
  $('#gCat').onchange=render
  render()
 }
@@ -352,7 +327,7 @@ function contributePage(){
   ['note',loc('Написать заметку или воспоминание в свободной форме','Share a free-text note or memory','כתיבת הערה או זיכרון בטקסט חופשי')]
  ]
  const defaultType=preGap?'gap_answer':(params.get('type')||'correction')
- const gapBanner=preGapObj?`<div class="gapFormBanner"><strong>${html(loc('Ответ на вопрос ','Answering open question ','מענה לשאלה פתוחה ')+preGapObj.id)} · ${html(gapBranchLabel(preGapObj.branch))}</strong><p>${html(preGapObj.question)}</p>${preGapObj.context?`<small>${html(preGapObj.context)}</small>`:''}</div>`:''
+ const gapBanner=preGapObj?`<div class="gapFormBanner"><strong>${html(loc('Ответ на вопрос ','Answering open question ','מענה לשאלה פתוחה ')+preGapObj.id)}</strong><p>${html(preGapObj.question)}</p>${preGapObj.context?`<small>${html(preGapObj.context)}</small>`:''}</div>`:''
  main.innerHTML=back('home',loc('Главная','Home','בית'))+
  pageTitle(
   loc('Дополнить семейный архив','Contribute to the archive','הוספה ותיקון בארכיון'),

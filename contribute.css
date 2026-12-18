@@ -90,19 +90,11 @@ html[dir=rtl] .storyContrib{border-radius:6px 0 0 6px}
 }
 
 /* Open questions / knowledge gaps */
-.gapStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:0 0 22px}
-.gapStat{background:var(--white);border:1px solid var(--line);border-radius:9px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
-.gapStat strong{font:600 1.8rem/1.1 var(--serif);color:var(--forest)}
-.gapStat span{font-size:.9rem;color:var(--grey)}
 .gapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px;margin-top:12px}
 .gapCard{background:var(--white);border:1px solid var(--line);border-inline-start:4px solid var(--olive);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .gapCard.pri-high{border-inline-start-color:var(--contrib)}
-.gapCard.closed{border-inline-start-color:var(--archive);background:#fafcfa}
 .gapMeta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:.82rem}
 .gapId{font:700 .84rem/1 var(--ui);color:var(--forest);background:#edf1ea;padding:5px 8px;border-radius:5px}
-.gapStatus{padding:4px 8px;border-radius:99px;font-weight:600}
-.gapStatus.open{background:#fbf0e7;color:#8c3a14}
-.gapStatus.closed{background:#e7f3ec;color:#1b5a34}
 .gapTag{padding:4px 8px;border-radius:99px;background:#f3f1eb;color:#4a5044}
 .gapPri{padding:4px 8px;border-radius:99px;font-weight:600}
 .gapPri.pri-high{background:#fdece6;color:#932e10}
@@ -120,9 +112,6 @@ html[dir=rtl] .storyContrib{border-radius:6px 0 0 6px}
 .gapThumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .gapAction{margin-top:auto;padding-top:6px}
 .gapAction .primary{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;font-size:.94rem}
-.gapResolved{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#edf6f0;border:1px solid #b5d6c0;border-radius:8px;font-size:.92rem;line-height:1.45;margin-top:auto}
-.gapResolved p{margin:4px 0 6px}
-.gapResolved a{color:var(--contrib);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .gapFormBanner{margin:0 0 18px;padding:15px 18px;border:1px solid #d7c3a8;border-inline-start:4px solid var(--forest);border-radius:8px;background:#f8f5ec}
 .gapFormBanner strong{display:block;color:var(--forest);margin-bottom:6px}
 .gapFormBanner p{margin:0 0 4px;font:400 1.05rem/1.45 var(--serif);color:var(--ink)}

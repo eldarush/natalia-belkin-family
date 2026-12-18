@@ -77,7 +77,7 @@ function home(){
  ${section('From the family album',`<div class="homegallery">${[[F.building,'Armavir. Post and telegraph office, 1912–1913'],[F.couple,'Margarita and Alexei. Novocherkassk, 1927'],[F.museum,'At the Museum of the History of Medicine. Riga, 1964'],[F.lab,'Margarita Andreeva in the laboratory']].map(([h,txt])=>`<figure>${viewPhoto(h,txt,'home','',true)}<figcaption>${provenance(1)}${html(txt)}</figcaption></figure>`).join('')}</div>`,'All albums','albums','home-albums')}
  <section class="openingNote"><div>${img(P.M76.photos[0],'Natalia Alexeyevna Belkina')}</div><blockquote>«I want to save and preserve what keeps the memory of our family alive…»<cite><a href="#person/M76">Natalia Belkina</a> · <a href="#read/125">To my children. From «A note to remember»</a></cite></blockquote></section>
  <nav class="featureLinks"><a href="#tree/M76/all">${icon('tree',28)}<span><strong>Full tree</strong><small>${namesCount(ids.length)} · ${plural(E.length,'connection','connections','connections')}</small></span>${icon('right',18)}</a><a href="#folders">${icon('book',27)}<span><strong>Family folders</strong><small>${numFiles(files[0].n)} · ${numFolders(filenums.filter(i=>files[i].folder).length)}</small></span>${icon('right',18)}</a></nav>
- ${section('Where to begin',profiles(['M76','M77','M84','M85','M73','M74','M66','M68']),'Everyone','people')}
+ ${section('Where to begin',profiles(['M76','M77','M234','M235','M73','M74','M66','M68']),'Everyone','people')}
  ${section('Family stories',stories([13,3,0,10,19,8]),'All stories','stories')}
  ${section('From the library',shelf([125,64,70,62,37,17]),'All texts','library')}
  ${contributeCallout()}
@@ -100,7 +100,7 @@ function home(){
 function peoplePage(){
  const selected=params.get('letter')||''
  const letters=uniq(ids.map(k=>familyName(k)[0].toUpperCase())).sort((a,b)=>a.localeCompare(b,'en'))
- const lineages=[['','All branches'],['M86','Eldar’s ancestors'],['M76','Natalia’s ancestors'],['M77','Israel’s ancestors'],['M1','The Friedmans'],['M5','The Bermans'],['D1','The Danzigs'],['A1','The Andreevs'],['Y1','The Yudin family'],['M16','The Lipschütz family'],['M99','The Schoubs'],['B1','The Radomyslskys'],['AS11','Aslanbekov and Aslanbeily']]
+ const lineages=[['','All branches'],['M76','Natalia’s ancestors'],['M77','Israel’s ancestors'],['M1','The Friedmans'],['M5','The Bermans'],['D1','The Danzigs'],['A1','The Andreevs'],['Y1','The Yudin family'],['M16','The Lipschütz family'],['M99','The Schoubs'],['B1','The Radomyslskys'],['AS11','Aslanbekov and Aslanbeily']]
  main.innerHTML=pageTitle('People',`${namesCount(ids.length)} in the family archive. Search by surname, place, year or name variant.`)+`<div class="filters">${field('q','Name, surname, city or year',params.get('q')||'')}${select('branch','Family branch',lineages,params.get('branch'))}${originOptions()}<label class="check"><input type="checkbox" id="hasPhoto" ${params.get('photo')?'checked':''}> With portraits</label></div>
  <div class="abc">${['',...letters].map(l=>`<button data-letter="${html(l)}" aria-pressed="${l===selected}">${l||'All'}</button>`).join('')}</div><div id="persons"></div>`
  let cur=selected,limit=60
@@ -108,7 +108,7 @@ function peoplePage(){
   const q=$('#q').value,branch=$('#branch').value,photo=$('#hasPhoto').checked,proof=$('#proofFilter').value
   let pool=ids
   if(branch){
-   const ancestors=['M86','M76','M77'].includes(branch),neighbors=new Set([branch])
+   const ancestors=['M76','M77'].includes(branch),neighbors=new Set([branch])
    for(let id of neighbors)for(let key of (ancestors?parentIds:childIds)(id))neighbors.add(key)
    const all=ancestors?neighbors:new Set([...neighbors,...[...neighbors].flatMap(k=>kin(k,'partner'))])
    pool=pool.filter(id=>all.has(id))
@@ -133,7 +133,7 @@ function person(k){
  const shots=uniq([...p.photos.slice(1),...p.related||[]]),articles=p.sources.map(Number),albums=A.filter(a=>a.ids.includes(k))
  const paths='M76'
  main.innerHTML=`${back('people','Everyone')}<div class="personIntro"><div>${p.photos.length?viewPhoto(p.photos[0],name(k),'person/'+k,'profilephoto',true):portrait(k,true)}</div><div><div class="nameSource">${provenance(p.origin,true)}</div><h1>${html(name(k))}</h1>${alt.length?`<p class="alt">${html(alt.join(' · '))}</p>`:''}<div class="lifedates">${dates.map(([t,a,b,x,y])=>`<div><small>${t}</small><span>${[a&&provenance(p.origins[x])+html(a),b&&(a&&p.origins[x]===p.origins[y]?'':provenance(p.origins[y]))+html(b)].filter(Boolean).join(' · ')}${x?fieldContributionTag(p,x):''}${y&&p.addedBy?.[y]!==p.addedBy?.[x]?fieldContributionTag(p,y):''}</span></div>`).join('')}</div>
- <div class="actions">${btn(treeURL(k),'Show in tree','tree')}${k!=='M76'?btn('tree/'+k+'/path/'+paths,`Connection to ${paths==='M86'?'Eldar':'Natalia'}`,'','secondary'):''}</div></div></div>
+ <div class="actions">${btn(treeURL(k),'Show in tree','tree')}${k!=='M76'?btn('tree/'+k+'/path/'+paths,`Connection to Natalia`,'','secondary'):''}</div></div></div>
  ${biography(k)}
  <div class="familygroups">${groups.map(([title,arr])=>arr.length?`<section><h2>${title}</h2>${arr.map(v=>{let direction=graph[k].find(e=>e.k===v);const d=direction?.e
  return `<div class="relative">${profile(v,relationLabel(v,direction?.t||'sibling',d),'person',kinMark(k,v),d)}<a class="ib" href="#tree/${v}" aria-label="Tree · ${html(name(v))}">${icon('tree')}</a></div>`}).join('')}</section>`:'').join('')}</div>

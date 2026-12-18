@@ -77,7 +77,7 @@ function home(){
  ${section('מתוך האלבום המשפחתי',`<div class="homegallery">${[[F.building,'ארמוויר. בית הדואר והטלגרף, 1912–1913'],[F.couple,'מרגריטה ואלכסיי. נובוצ׳רקסק, 1927'],[F.museum,'במוזיאון לתולדות הרפואה. ריגה, 1964'],[F.lab,'מרגריטה אנדרייבה במעבדה']].map(([h,txt])=>`<figure>${viewPhoto(h,txt,'home','',true)}<figcaption>${provenance(1)}${html(txt)}</figcaption></figure>`).join('')}</div>`,'כל האלבומים','albums','home-albums')}
  <section class="openingNote"><div>${img(P.M76.photos[0],'נטליה אלכסייבנה בלקינה')}</div><blockquote>«אני רוצה להציל ולשמור את מה שמחזיק בחיים את זכר המשפחה שלנו…»<cite><a href="#person/M76">נטליה בלקינה</a> · <a href="#read/125">לילדיי. מתוך «דברים לזכור»</a></cite></blockquote></section>
  <nav class="featureLinks"><a href="#tree/M76/all">${icon('tree',28)}<span><strong>האילן המלא</strong><small>${namesCount(ids.length)} · ${plural(E.length,'קשר','קשרים','קשרים')}</small></span>${icon('right',18)}</a><a href="#folders">${icon('book',27)}<span><strong>תיקיות המשפחה</strong><small>${numFiles(files[0].n)} · ${numFolders(filenums.filter(i=>files[i].folder).length)}</small></span>${icon('right',18)}</a></nav>
- ${section('מאיפה להתחיל',profiles(['M76','M77','M84','M85','M73','M74','M66','M68']),'כל האנשים','people')}
+ ${section('מאיפה להתחיל',profiles(['M76','M77','M234','M235','M73','M74','M66','M68']),'כל האנשים','people')}
  ${section('סיפורי המשפחה',stories([13,3,0,10,19,8]),'כל הסיפורים','stories')}
  ${section('מתוך הספרייה',shelf([125,64,70,62,37,17]),'כל הטקסטים','library')}
  ${contributeCallout()}
@@ -100,7 +100,7 @@ function home(){
 function peoplePage(){
  const selected=params.get('letter')||''
  const letters=uniq(ids.map(k=>familyName(k)[0].toUpperCase())).sort((a,b)=>a.localeCompare(b,'he'))
- const lineages=[['','כל הענפים'],['M86','אבות המשפחה של אלדר'],['M76','אבות המשפחה של נטליה'],['M77','אבות המשפחה של ישראל'],['M1','משפחת פרידמן'],['M5','משפחת ברמן'],['D1','משפחת דנציג'],['A1','משפחת אנדרייב'],['Y1','משפחת יודין'],['M16','משפחת ליפשיץ'],['M99','משפחת שוב'],['B1','משפחת רדומיסלסקי'],['AS11','משפחות אסלנבקוב ואסלנביילי']]
+ const lineages=[['','כל הענפים'],['M76','אבות המשפחה של נטליה'],['M77','אבות המשפחה של ישראל'],['M1','משפחת פרידמן'],['M5','משפחת ברמן'],['D1','משפחת דנציג'],['A1','משפחת אנדרייב'],['Y1','משפחת יודין'],['M16','משפחת ליפשיץ'],['M99','משפחת שוב'],['B1','משפחת רדומיסלסקי'],['AS11','משפחות אסלנבקוב ואסלנביילי']]
  main.innerHTML=pageTitle('אנשים',`${namesCount(ids.length)} בארכיון המשפחתי. אפשר לחפש לפי שם משפחה, מקום, שנה או צורת כתיב נוספת.`)+`<div class="filters">${field('q','שם פרטי, שם משפחה, עיר או שנה',params.get('q')||'')}${select('branch','ענף במשפחה',lineages,params.get('branch'))}${originOptions()}<label class="check"><input type="checkbox" id="hasPhoto" ${params.get('photo')?'checked':''}> עם דיוקן</label></div>
  <div class="abc">${['',...letters].map(l=>`<button data-letter="${html(l)}" aria-pressed="${l===selected}">${l||'הכול'}</button>`).join('')}</div><div id="persons"></div>`
  let cur=selected,limit=60
@@ -108,7 +108,7 @@ function peoplePage(){
   const q=$('#q').value,branch=$('#branch').value,photo=$('#hasPhoto').checked,proof=$('#proofFilter').value
   let pool=ids
   if(branch){
-   const ancestors=['M86','M76','M77'].includes(branch),neighbors=new Set([branch])
+   const ancestors=['M76','M77'].includes(branch),neighbors=new Set([branch])
    for(let id of neighbors)for(let key of (ancestors?parentIds:childIds)(id))neighbors.add(key)
    const all=ancestors?neighbors:new Set([...neighbors,...[...neighbors].flatMap(k=>kin(k,'partner'))])
    pool=pool.filter(id=>all.has(id))
@@ -133,7 +133,7 @@ function person(k){
  const shots=uniq([...p.photos.slice(1),...p.related||[]]),articles=p.sources.map(Number),albums=A.filter(a=>a.ids.includes(k))
  const paths='M76'
  main.innerHTML=`${back('people','כל האנשים')}<div class="personIntro"><div>${p.photos.length?viewPhoto(p.photos[0],name(k),'person/'+k,'profilephoto',true):portrait(k,true)}</div><div><div class="nameSource">${provenance(p.origin,true)}</div><h1>${html(name(k))}</h1>${alt.length?`<p class="alt">${html(alt.join(' · '))}</p>`:''}<div class="lifedates">${dates.map(([t,a,b,x,y])=>`<div><small>${t}</small><span>${[a&&provenance(p.origins[x])+html(a),b&&(a&&p.origins[x]===p.origins[y]?'':provenance(p.origins[y]))+html(b)].filter(Boolean).join(' · ')}${x?fieldContributionTag(p,x):''}${y&&p.addedBy?.[y]!==p.addedBy?.[x]?fieldContributionTag(p,y):''}</span></div>`).join('')}</div>
- <div class="actions">${btn(treeURL(k),'הצגה באילן','tree')}${k!=='M76'?btn('tree/'+k+'/path/'+paths,`הקשר אל ${paths==='M86'?'אלדר':'נטליה'}`,'','secondary'):''}</div></div></div>
+ <div class="actions">${btn(treeURL(k),'הצגה באילן','tree')}${k!=='M76'?btn('tree/'+k+'/path/'+paths,`הקשר אל נטליה`,'','secondary'):''}</div></div></div>
  ${biography(k)}
  <div class="familygroups">${groups.map(([title,arr])=>arr.length?`<section><h2>${title}</h2>${arr.map(v=>{let direction=graph[k].find(e=>e.k===v);const d=direction?.e
  return `<div class="relative">${profile(v,relationLabel(v,direction?.t||'sibling',d),'person',kinMark(k,v),d)}<a class="ib" href="#tree/${v}" aria-label="אילן היוחסין · ${html(name(v))}">${icon('tree')}</a></div>`}).join('')}</section>`:'').join('')}</div>

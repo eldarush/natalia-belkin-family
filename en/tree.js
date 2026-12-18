@@ -42,7 +42,7 @@ function finder(code,ph,current,handler){
  let index=0
  const pick=k=>{box.hidden=true;handler(k)}
  const show=()=>{
-  let q=input.value.trim(),choices=q?findNames(q).slice(0,12):uniq([current,'M76','M86','M84','M77','M73','M74','M66','M68','M91','Y15'])
+  let q=input.value.trim(),choices=q?findNames(q).slice(0,12):uniq([current,'M76','M234','M235','M77','M73','M74','M66','M68','M91','Y15'])
   index=0
   box.hidden=false;box.innerHTML=choices.length?choices.map((k,i)=>`<button type="button" data-pick="${k}" class="profile ${i===0?'chosen':''}">${portrait(k)}<span><strong>${html(name(k))}</strong><small>${[years(k),html(P[k].birthplace)].filter(Boolean).join(' · ')}</small></span></button>`).join(''):empty()
   box.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>pick(btn.dataset.pick))

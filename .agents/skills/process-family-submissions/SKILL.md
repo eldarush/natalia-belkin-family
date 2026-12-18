@@ -58,7 +58,7 @@ If 0 messages are found, report "No new unprocessed family archive submissions."
 ### Step 3: Read Each Candidate Message, Download & Scan Attachments (Gmail + Google Drive)
 For each unprocessed message ID:
 1. Read the full message (`gmail readonly get <MESSAGE_ID>`).
-2. Ignore any service activation/diagnostic emails (`Activate Form`, `FormSubmit Verification`).
+2. Skip diagnostic messages bearing the exact test marker ARCHIVE-GAP-SMOKE-8C08BFC. Never use a diagnostic message as family evidence or close a real gap from it. Ignore any service activation/diagnostic emails (`Activate Form`, `FormSubmit Verification`).
 3. Download all attached files into a temporary folder outside the repo (e.g., `/tmp/archive-inbox/<MESSAGE_ID>/`):
    - **Direct Gmail attachments** (smaller files ≤ 8 MB): download using `gmail readonly download-attachment <MESSAGE_ID> <ATTACHMENT_ID> <OUT_PATH>`.
    - **Private Google Drive links** (large files > 8 MB saved by the Google Apps Script Web App inside `Natalia Belkin Archive — Submissions/<submissionId>/`): read or download each listed `Drive File ID` / `Drive Link` using the connected **Google Drive** plugin (if Google Drive is not yet connected in the Remote project and a submission contains Drive-only large files, hold it as `Natalia Belkin Archive/Needs Review` and draft a note asking the owner to connect Google Drive or review the file).
@@ -115,11 +115,6 @@ For each approved submission:
 
 ### Step 6: Commit, Push, and Mark Processed
 1. Review `git status` and `git diff --stat` to confirm ONLY intended archive data, `contributions/<id>/`, and `i/<hash>.webp` files changed.
-2. Stage, commit, and push:
-   ```bash
-   git add data.js en/data.js he/data.js contributions/ i/
-   git commit -m "Add family contribution C<n> from <Author>"
-   git push origin main
-   ```
+2. Create a dedicated branch from the current upstream main. Stage only reviewed files by exact path. Run both Step 5 validators and stop on failure. Commit, push the branch, open a pull request against main and merge it after checks pass. Direct pushes to main can fail in the remote environment. Never bypass branch protections. Verify the merged revision on main and the successful Pages deployment. If any step fails, leave the message unprocessed for retry and check for an existing contribution or open PR before retrying.
 3. File the Gmail message in `Natalia Belkin Archive` + `Natalia Belkin Archive/Processed` and remove `INBOX` (`gmail mutate batch-modify "<MSG_ID>" --add-labels "<FOLDER_ID>,<PROCESSED_ID>" --remove-labels "INBOX"`).
 4. Create a brief summary draft to yourself (`gmail mutate create-draft`) detailing what was published, declined, or held for review.

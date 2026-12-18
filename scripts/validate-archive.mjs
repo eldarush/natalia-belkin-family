@@ -186,7 +186,7 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
    if (seen.has(g.id)) errors.push(`[${lang}] Duplicate gap id: ${g.id}`)
    seen.add(g.id)
    if (!VALID_GAP_STATUS.has(g.status)) errors.push(`[${lang}] Gap ${g.id} invalid status: ${g.status}`)
-   if (!VALID_GAP_BRANCH.has(g.branch)) errors.push(`[${lang}] Gap ${g.id} invalid branch: ${g.branch}`)
+   if (g.branch != null && !VALID_GAP_BRANCH.has(g.branch)) errors.push(`[${lang}] Gap ${g.id} invalid branch: ${g.branch}`)
    if (!VALID_GAP_CAT.has(g.category)) errors.push(`[${lang}] Gap ${g.id} invalid category: ${g.category}`)
    if (g.priority && !VALID_GAP_PRI.has(g.priority)) errors.push(`[${lang}] Gap ${g.id} invalid priority: ${g.priority}`)
    for (const pid of g.ids || []) if (!data.people[pid]) errors.push(`[${lang}] Gap ${g.id} unknown person ${pid}`)
@@ -195,7 +195,13 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
    if (g.closedBy && !(data.contributions || []).some(c => c.id === g.closedBy)) {
     errors.push(`[${lang}] Gap ${g.id} closedBy unknown contribution ${g.closedBy}`)
    }
+   const baseGap = ruGaps[seen.size-1]
+   for (const key of ['status','priority','category','ids','media','docs','closedBy','closedDate']) {
+    if (JSON.stringify(g[key]) !== JSON.stringify(baseGap?.[key])) errors.push(`[${lang}] Gap ${g.id} mismatched ${key}`)
+   }
+   if (!g.title?.trim() || !g.question?.trim()) errors.push(`[${lang}] Gap ${g.id} missing question or title`)
    const gText = [g.title, g.question, g.context, g.resolution].filter(Boolean).join('\n---\n')
+   if (lang !== 'ru' && /[а-яА-ЯёЁ\u0600-\u06FF\u4E00-\u9FFF]/.test(gText)) errors.push(`[${lang}] Gap ${g.id} untranslated text`)
    for (const f of scanText(gText, `${lang}:gap:${g.id}`)) {
     errors.push(`[${lang}] Gap ${g.id} failed privacy scan [${f.type}]: ${f.detail}`)
    }
