@@ -367,11 +367,19 @@ function contributePage(){
   const originalLabel=submitBtn.innerHTML
   submitBtn.textContent=loc('Отправка…','Sending…','שולח…')
   try{
-   const res=await fetch(CONTRIBUTE_ENDPOINT,{method:'POST',headers:{Accept:'application/json'},body:fd})
+   const res=await fetch(CONTRIBUTE_ENDPOINT,{method:'POST',referrerPolicy:'origin',headers:{Accept:'application/json'},body:fd})
    let body={}
    try{body=await res.json()}catch{}
    if(!res.ok||body.success==='false'||body.success===false){
-    throw new Error(body.message||'HTTP '+res.status)
+    const msg=body.message||'HTTP '+res.status
+    if(/activat/i.test(msg)){
+     showStatus(
+      'err',
+      loc('Форма ещё ожидает одноразовой активации администратором архива (письмо активации уже отправлено на почту). Пожалуйста, попробуйте снова через минуту.','The form is awaiting one-time activation by the archive owner (the activation email has been sent). Please try again in a moment.','הטופס ממתין להפעלה חד-פעמית בידי מנהל הארכיון (מייל ההפעלה כבר נשלח). אנא נסו שוב בעוד רגע.')
+     )
+     return
+    }
+    throw new Error(msg)
    }
    showStatus(
     'ok',
@@ -382,6 +390,7 @@ function contributePage(){
    $('#cPersonId').value=''
    $('#cReset')?.addEventListener('click',()=>{status.hidden=true;$('#cName').focus()})
   }catch(err){
+   console.error('Archive submission error:',err)
    showStatus(
     'err',
     loc('Не удалось отправить форму сейчас. Пожалуйста, проверьте подключение к интернету и попробуйте ещё раз через минуту.','Could not send the form right now. Please check your internet connection and try again in a moment.','לא הצלחנו לשלוח את הטופס כרגע. אנא בדקו את החיבור לאינטרנט ונסו שוב בעוד רגע.')
