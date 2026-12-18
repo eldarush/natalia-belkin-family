@@ -34,12 +34,12 @@ function sitesByPerson(k){
  return `<details class="personal"><summary>ארכיונים ופרסומים <small>${refsCount(rows.length)}</small></summary><div class="sourcelist">${rows.map(sourceUrl).join('')}</div></details>`
 }
 function biography(k){
- const p=P[k],path=relationPath('M86',k),explicit=p.notes.length>0
+ const p=P[k],path=relationPath('M76',k),explicit=p.notes.length>0
  const index=uniq(p.sources.map(i=>R[i].title))
  let context=''
  if(path.length>1){
   const routeText=path.map(({k})=>`<a href="#person/${k}">${html(simple(name(k)))}</a>`).join('<span aria-hidden="true"> → </span>')
-  context=`<details class="personal"><summary>הקשר לאלדר <small>${plural(path.length-1,'קשר','קשרים','קשרים')}</small></summary><div class="routeText">${routeText}</div>${btn('tree/M86/path/'+k,'הצגת קשרים ומקורות','tree','secondary')}</details>`
+  context=`<details class="personal"><summary>הקשר לנטליה <small>${plural(path.length-1,'קשר','קשרים','קשרים')}</small></summary><div class="routeText">${routeText}</div>${btn('tree/M76/path/'+k,'הצגת קשרים ומקורות','tree','secondary')}</details>`
  }
  const note=explicit?p.notes.map((t,i)=>evidenceLine(k,i,t)).join(''):''
  const entries=personPictures(k)+eventSummary(k)+individualPassages(k)+sitesByPerson(k)+context

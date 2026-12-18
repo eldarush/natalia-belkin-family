@@ -146,7 +146,7 @@ function treePage(k,mode='family',other,option){
  if(!P[k])k='M76'
  const modes=[['family','Family'],['ancestors','Ancestors'],['descendants','Descendants'],['path','Connections'],['all','Full tree']]
  if(!modes.some(([id])=>id===mode))mode='family'
- const path=mode==='path',to=path&&P[other]?other:k==='M86'?'M76':'M86'
+ const path=mode==='path',to=path&&P[other]?other:'M76'
  const depth=[2,3,4,5,20].includes(+other)?+other:3
  main.innerHTML=`<div class="treePage">${pageTitle('Family tree','',!path?pickHTML('treeSearch','Find a person'):'')}<nav class="tabs">${modes.map(([id,label])=>`<a href="#tree/${k}/${id}${id==='path'?'/'+to:''}" ${id===mode?'aria-current="page"':''}>${label}</a>`).join('')}</nav><div id="treebody"></div></div>`
  if(mode==='all'){completeTree(k);return}

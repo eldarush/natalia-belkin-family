@@ -127,9 +127,9 @@ function person(k){
  const other=kin(k,'step','stepchild','uncle','nibling','grand','grandchild','engaged','cousin','second_cousin')
  const groups=[['Parents',parentIds(k)],['Marriages and family',kin(k,'partner')],['Children',childIds(k)],['Siblings',siblings(k)],['Other relationships',other]]
  const shots=uniq([...p.photos.slice(1),...p.related||[]]),articles=p.sources.map(Number),albums=A.filter(a=>a.ids.includes(k))
- const paths=k==='M86'?'M76':'M86'
+ const paths='M76'
  main.innerHTML=`${back('people','Everyone')}<div class="personIntro"><div>${p.photos.length?viewPhoto(p.photos[0],name(k),'person/'+k,'profilephoto',true):portrait(k,true)}</div><div><div class="nameSource">${provenance(p.origin,true)}</div><h1>${html(name(k))}</h1>${alt.length?`<p class="alt">${html(alt.join(' · '))}</p>`:''}<div class="lifedates">${dates.map(([t,a,b,x,y])=>`<div><small>${t}</small><span>${[a&&provenance(p.origins[x])+html(a),b&&(a&&p.origins[x]===p.origins[y]?'':provenance(p.origins[y]))+html(b)].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>
- <div class="actions">${btn(treeURL(k),'Show in tree','tree')}${btn('tree/'+k+'/path/'+paths,`Connection to ${paths==='M86'?'Eldar':'Natalia'}`,'','secondary')}</div></div></div>
+ <div class="actions">${btn(treeURL(k),'Show in tree','tree')}${k!=='M76'?btn('tree/'+k+'/path/'+paths,`Connection to ${paths==='M86'?'Eldar':'Natalia'}`,'','secondary'):''}</div></div></div>
  ${biography(k)}
  <div class="familygroups">${groups.map(([title,arr])=>arr.length?`<section><h2>${title}</h2>${arr.map(v=>{let direction=graph[k].find(e=>e.k===v);const d=direction?.e
  return `<div class="relative">${profile(v,relationLabel(v,direction?.t||'sibling',d),'person',kinMark(k,v),d)}<a class="ib" href="#tree/${v}" aria-label="Tree · ${html(name(v))}">${icon('tree')}</a></div>`}).join('')}</section>`:'').join('')}</div>
