@@ -1,0 +1,15 @@
+# ai.txt - Spawning-style opt-out. This site is a private family archive.
+User-Agent: *
+Disallow: /
+Disallow: *.jpg
+Disallow: *.jpeg
+Disallow: *.png
+Disallow: *.webp
+Disallow: *.gif
+Disallow: *.svg
+Disallow: *.txt
+Disallow: *.pdf
+Disallow: *.js
+Disallow: *.json
+Disallow: *.html
+Disallow: *.css
