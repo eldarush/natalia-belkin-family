@@ -1,8 +1,5 @@
 'use strict'
-// Once FormSubmit sends your anonymous hash token on activation, paste it here
-// to replace the assembled fallback target completely.
-const CONTRIBUTE_FORM_TOKEN=''
-const CONTRIBUTE_ENDPOINT='https://formsubmit.co/ajax/'+(CONTRIBUTE_FORM_TOKEN||(['eldar','aslanbeily'].join('.')+'@'+['gmail','com'].join('.')))
+const CONTRIBUTE_ENDPOINT='https://formsubmit.co/ajax/95091f96d279133fa449da487b853314'
 const CONTRIBUTE_MAX_FILES=5
 const CONTRIBUTE_MAX_BYTES=4.2*1024*1024
 const CONTRIBUTE_ALLOWED_EXT=/\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
