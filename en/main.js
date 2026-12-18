@@ -99,7 +99,7 @@ function home(){
 function peoplePage(){
  const selected=params.get('letter')||''
  const letters=uniq(ids.map(k=>familyName(k)[0].toUpperCase())).sort((a,b)=>a.localeCompare(b,'en'))
- const lineages=[['','All branches'],['M86','Eldar’s ancestors'],['M76','Natalia’s ancestors'],['M77','Israel’s ancestors'],['M1','The Friedmans'],['M5','The Bermans'],['D1','The Danzigs'],['A1','The Andreevs'],['Y1','The Yudin family'],['M16','The Lipschütz family'],['M99','The Schoubs'],['B1','The Radomyslskys'],['M234','Aslanbekov and Aslanbeily']]
+ const lineages=[['','All branches'],['M86','Eldar’s ancestors'],['M76','Natalia’s ancestors'],['M77','Israel’s ancestors'],['M1','The Friedmans'],['M5','The Bermans'],['D1','The Danzigs'],['A1','The Andreevs'],['Y1','The Yudin family'],['M16','The Lipschütz family'],['M99','The Schoubs'],['B1','The Radomyslskys'],['AS1','Aslanbekov and Aslanbeily']]
  main.innerHTML=pageTitle('People',`${namesCount(ids.length)} in the family archive. Search by surname, place, year or name variant.`)+`<div class="filters">${field('q','Name, surname, city or year',params.get('q')||'')}${select('branch','Family branch',lineages,params.get('branch'))}${originOptions()}<label class="check"><input type="checkbox" id="hasPhoto" ${params.get('photo')?'checked':''}> With portraits</label></div>
  <div class="abc">${['',...letters].map(l=>`<button data-letter="${html(l)}" aria-pressed="${l===selected}">${l||'All'}</button>`).join('')}</div><div id="persons"></div>`
  let cur=selected,limit=60
