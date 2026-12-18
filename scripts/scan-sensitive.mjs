@@ -285,6 +285,17 @@ function scanRepo() {
    findings.push(...scanText(text, `${rel}:${c.id}`))
   }
  }
+ // 2.5. Scan MEDIA_NOTES entries across RU/EN/HE if present
+ for (const rel of ['media-notes.js', 'en/media-notes.js', 'he/media-notes.js']) {
+  const full = path.join(ROOT, rel)
+  if (!fs.existsSync(full)) continue
+  const raw = fs.readFileSync(full, 'utf8').trim()
+  const mn = JSON.parse(raw.slice('window.MEDIA_NOTES='.length, -1))
+  for (const [h, note] of Object.entries(mn)) {
+   const txt = [note.desc, note.transcript, note.originalTranscript, note.folder, note.file].filter(Boolean).join('\n---\n')
+   findings.push(...scanText(txt, `${rel}:${h}`))
+  }
+ }
  // 3. Scan all WebP images in i/ for EXIF/XMP metadata chunks
  const imgDir = path.join(ROOT, 'i')
  if (fs.existsSync(imgDir)) {

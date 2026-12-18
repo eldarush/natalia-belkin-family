@@ -170,6 +170,43 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
   }
  }
 
+ const MEDIA_NOTES_EDITIONS = [
+  { lang: 'ru', file: path.join(rootDir, 'media-notes.js') },
+  { lang: 'en', file: path.join(rootDir, 'en', 'media-notes.js') },
+  { lang: 'he', file: path.join(rootDir, 'he', 'media-notes.js') },
+ ]
+ if (MEDIA_NOTES_EDITIONS.every(e => fs.existsSync(e.file))) {
+  const mnByLang = {}
+  for (const ed of MEDIA_NOTES_EDITIONS) {
+   const raw = fs.readFileSync(ed.file, 'utf8').trim()
+   if (!raw.startsWith('window.MEDIA_NOTES=') || !raw.endsWith(';')) {
+    errors.push(`${ed.file}: expected "window.MEDIA_NOTES=<json>;" format`)
+    continue
+   }
+   mnByLang[ed.lang] = JSON.parse(raw.slice('window.MEDIA_NOTES='.length, -1))
+   const baseData = archivesByLang[ed.lang]
+   for (const [h, entry] of Object.entries(mnByLang[ed.lang])) {
+    if (!baseData.media[h]) errors.push(`[${ed.lang}] media-notes references unknown media ${h}`)
+    for (const si of entry.stories || []) {
+     if (!baseData.stories[si]) errors.push(`[${ed.lang}] media-notes ${h} references unknown story ${si}`)
+    }
+    const mnText = [entry.desc, entry.transcript, entry.originalTranscript, entry.folder, entry.file].filter(Boolean).join('\n---\n')
+    for (const f of scanText(mnText, `${ed.lang}:media-notes:${h}`)) {
+     errors.push(`[${ed.lang}] media-notes ${h} failed privacy scan [${f.type}]: ${f.detail}`)
+    }
+   }
+  }
+  if (mnByLang.ru && mnByLang.en && mnByLang.he) {
+   const ruKeys = Object.keys(mnByLang.ru).sort()
+   for (const lang of ['en', 'he']) {
+    const lk = Object.keys(mnByLang[lang]).sort()
+    if (lk.length !== ruKeys.length || lk.some((k, i) => k !== ruKeys[i])) {
+     errors.push(`[${lang}] media-notes keys do not match ru (${lk.length} vs ${ruKeys.length})`)
+    }
+   }
+  }
+ }
+
  // 3. JS syntax check across site scripts
  const jsFiles = [
   'origin.js', 'contribute.js', 'language.js',

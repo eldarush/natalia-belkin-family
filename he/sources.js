@@ -65,7 +65,8 @@ function searchPage(){
   replaceQuery({q});$('#passages').innerHTML=''
   if(!q){$('#found').innerHTML=section('שמות המופיעים לעיתים קרובות בארכיון',profiles(['M76','M77','M73','M74','M66','M68','M4','M5']))+section('מעבר למדור',`<div class="browse">${[['people','כל האנשים'],['tree/M76/all','האילן המלא'],['folders','תיקיות'],['stories','סיפורי המשפחה'],['timeline','ציר הזמן'],['albums','אלבומים'],['library','ספרייה'],['sources','מקורות'],['contribute','הוספה ותיקון']].map(([u,t])=>btn(u,t,'','secondary')).join('')}</div>`);return}
   const results=findNames(q),arts=searchStories(q),books=O.filter(n=>matches(norm([B[n].title,B[n].author,B[n].desc].join(' ')),q))
-  const hs=Object.keys(M).filter(h=>matches(norm(mediaText(h)),q))
+  const MN=window.MEDIA_NOTES||{}
+  const hs=Object.keys(M).filter(h=>matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.file].filter(Boolean).join(' ')),q))
   const group=(title,rows,content,url)=>rows.length?section(`${title} · ${rows.length}`,content,rows.length>6?'הצגת הכול':'',url+'?q='+encodeURIComponent(q)):''
   $('#found').innerHTML=group('אנשים',results,profiles(results.slice(0,8)),'people')+group('סיפורים',arts,stories(arts.slice(0,6)),'stories')+group('ספרייה',books,shelf(books.slice(0,6)),'library')+group('תמונות ומסמכים',hs,photoGrid(hs.slice(0,8)),'albums')||empty('לא נמצאו כותרות או כרטיסים תואמים.')
   const videos=films.filter(f=>matches(norm(f.title+' '+f.desc+' ארמוויר בסרטים'),q))

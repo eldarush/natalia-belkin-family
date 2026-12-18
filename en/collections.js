@@ -5,7 +5,8 @@ function albumsPage(){
  function render(){
   const q=$('#aq').value,group=$('#category').value,filtered=A.filter(a=>!group||a.category===group)
   const results=filtered.filter(a=>matches(norm([a.title,a.desc,...a.ids.map(name)].join(' ')),q))
-  let hs=q.trim()?uniq(filtered.flatMap(a=>a.rows)).filter(h=>matches(norm([mediaText(h),...M[h].ids.map(name)].join(' ')),q)):[]
+  const MN=window.MEDIA_NOTES||{}
+  let hs=q.trim()?uniq(filtered.flatMap(a=>a.rows)).filter(h=>matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.file,...M[h].ids.map(name)].filter(Boolean).join(' ')),q)):[]
   replaceQuery({q,group})
   const videos=films.filter(f=>(!group||group==='Video')&&matches(norm([f.title,f.desc,'Armavir on film'].join(' ')),q))
   const shelf=pictureShelf(q,group)
@@ -31,12 +32,15 @@ function showPhoto(h,set=''){
 }
 function photoSlide(delta){
  currentPhoto=(currentPhoto+delta+currentSet.length)%currentSet.length
- const h=currentSet[currentPhoto],m=M[h],a=A.find(a=>a.slug===m.albums[0])
+ const h=currentSet[currentPhoto],m=M[h],a=A.find(a=>a.slug===m.albums[0]),mn=(window.MEDIA_NOTES||{})[h]||{}
  scale=1
  const st=R.findIndex(r=>r.pic===h)
+ const storyIds=uniq([st>=0?st:null,...(mn.stories||[])].filter(x=>x!=null&&R[x]))
+ const origTx=mn.originalTranscript&&mn.originalTranscript!==mn.transcript?`<details class="transcriptOrig"><summary>Original text</summary><div class="transcriptBody" dir="auto">${html(mn.originalTranscript)}</div></details>`:''
+ const txHtml=mn.transcript?`<details class="lightTranscript"${mn.transcript.length<=1200?' open':''}><summary>Transcription</summary><div class="transcriptBody" dir="auto">${html(mn.transcript)}</div>${origTx}</details>`:''
  viewer.innerHTML=`<div class="lightTop"><span>${currentPhoto+1} / ${currentSet.length}</span><div>${button('smaller','sub','Zoom out')}${button('original','fit','Fit to window')}${button('larger','add','Zoom in')}${button('close','close','Close')}</div></div>
  <div class="lightStage">${currentSet.length>1?button('prev','left','Previous photo'):''}<div class="lightImage" tabindex="0">${img(h,m.caption,'',true)}</div>${currentSet.length>1?button('next','right','Next photo'):''}</div>
- <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2><div>${m.mini?'<span>Recovered thumbnail</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Archival record${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">In folder ${html(m.original||'')}</a>`:''}${st>=0?`<a href="#story/${st}">The story behind the photo</a>`:''}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${m.ids.map(k=>`<a href="#person/${k}">${html(name(k))}</a>`).join('')}${m.docs.filter(n=>B[n]).map(n=>`<a href="#read/${n}">${html(T[n])}</a>`).join('')}</div></div>`
+ <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2>${mn.desc?`<p class="lightDesc">${html(mn.desc)}</p>`:''}${txHtml}<div>${m.mini?'<span>Recovered thumbnail</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Archival record${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">In folder ${html(m.original||'')}</a>`:(mn.folder?`<span class="lightFolder">${html(mn.folder)}${mn.file?' / '+html(mn.file):''}</span>`:'')}${storyIds.map(i=>`<a href="#story/${i}">${html(R[i].title)}</a>`).join('')}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${m.ids.map(k=>`<a href="#person/${k}">${html(name(k))}</a>`).join('')}${m.docs.filter(n=>T[n]).map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${html(T[n])}</a>`).join('')}</div></div>`
  if(delta)$('#viewer [data-act="'+(delta>0?'next':'prev')+'"]')?.focus({preventScroll:true})
  else $('#viewer [data-act="close"]').focus({preventScroll:true})
  let x=0,y=0

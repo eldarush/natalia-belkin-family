@@ -72,7 +72,7 @@ const btn=(href,text,ic='',cls='primary')=>`<a class="${cls}" href="#${href}">${
 const treeURL=(k,mode='family')=>`tree/${k}/${mode}`
 const viewPhoto=(h,alt='',context='',cls='',eager=false)=>`<button type="button" class="photoOpen ${cls}" data-photo="${h}" data-set="${html(context)}" aria-label="${html(alt||M[h]?.caption||'Open photo')}">${img(h,alt||M[h]?.caption||'', '',eager)}</button>`
 const mediaText=h=>[M[h].caption,M[h].place,M[h].year].filter(Boolean).join(' · ')
-const photoGrid=(hs,context='',withCaptions=true)=>`<div class="photogrid">${hs.map(h=>`<figure>${viewPhoto(h,mediaText(h),context)}${withCaptions?`<figcaption>${provenance(M[h].origin)}${html(mediaText(h))}${mediaContributionCaption(M[h])}</figcaption>`:''}</figure>`).join('')}</div>`
+const photoGrid=(hs,context='',withCaptions=true)=>`<div class="photogrid">${hs.map(h=>`<figure>${viewPhoto(h,mediaText(h),context)}${withCaptions?`<figcaption>${provenance(M[h].origin)}${window.MEDIA_NOTES?.[h]?.transcript?'<span class="noteTag">Text</span>':''}${html(mediaText(h))}${mediaContributionCaption(M[h])}</figcaption>`:''}</figure>`).join('')}</div>`
 const albumCard=a=>`<a class="albumcard" href="#album/${a.slug}">${img(a.cover||a.rows[0],a.title)}<h3>${provenance(a.origin)}${html(a.title)}</h3><small>${itemsCount(a.rows.length)} · ${html(a.category)}</small></a>`
 const albumGrid=arr=>arr.length?`<div class="albumgrid">${arr.map(albumCard).join('')}</div>`:''
 const sourceCount=new Set(R.flatMap(r=>r.sources.map(s=>s.url))).size
