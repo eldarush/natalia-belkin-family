@@ -120,3 +120,14 @@
 .personal[open]>summary{margin-bottom:10px}
 
 
+
+.extendedKin section{margin:12px 0 24px}
+.extendedKin section h3{font:normal 1.16rem/1.35 var(--serif);color:var(--forest);margin:0 0 6px}
+.kinLine{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.kinLine>div{display:flex;align-items:center;gap:.4em}
+.kinLine a{color:var(--forest);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--moss)}
+.kinLine details summary{padding:6px 0;font:500 .9rem/1.5 var(--ui);color:var(--olive);cursor:pointer}
+.kinLine ol{margin:4px 0 8px;padding:12px 14px;padding-inline-start:2em;background:var(--muted);border-radius:8px}
+.kinLine li{font-size:.94rem;margin:4px 0 10px}
+.kinLine li a{display:inline-block;max-width:100%;padding-block:3px}
+.kinLine li div{font-size:.9rem}

@@ -21,13 +21,13 @@ function kinMark(a,b){
  return n
 }
 function evidenceLine(k,i,t){
- const [tag,docs,stories,contribs=[]]=P[k].noteLinks[i]
+ const [tag,docs,stories,contribs=[],families=[]]=P[k].noteLinks[i]
  const contribSources=contribs.map(id=>{
   const c=typeof contributionById==='function'?contributionById(id):null
   const label=c?`${loc('Добавил(а): ','Added by ','הוסיף/ה: ')}${c.author}${c.date?' · '+c.date:''}`:id
   return ['#contribution/'+id,label,4]
  })
- const sources=[...docs.map(n=>[`#${B[n]?'read':'source'}/${n}`,T[n],1]),...stories.map(n=>['#story/'+n,R[n].title,R[n].origin]),...contribSources]
+ const sources=[...docs.map(n=>[`#${B[n]?'read':'source'}/${n}`,T[n],1]),...stories.map(n=>['#story/'+n,R[n].title,R[n].origin]),...families.filter(ref=>register[ref]).map(ref=>[`#register/${ref}`,`MyHeritage · ${familySets[ref[0]]} · ${register[ref].original}`,1]),...contribSources]
  const byline=contribs.length&&typeof contributionByline==='function'?contributionByline(contribs):''
  const refs=sources.length?`<details class="noteRefs"><summary>${provenance(tag,true)}${byline} ${icon('right',14)}</summary><div>${sources.map(([path,label,origin])=>`<a href="${path}">${provenance(origin)}${html(label)}</a>`).join('')}</div></details>`:provenance(tag,true)+byline
  return `<div class="noteLine mark${tag}"><p>${html(t)}</p>${refs}</div>`

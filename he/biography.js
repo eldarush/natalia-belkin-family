@@ -42,7 +42,7 @@ function biography(k){
   context=`<details class="personal"><summary>הקשר לנטליה <small>${plural(path.length-1,'קשר','קשרים','קשרים')}</small></summary><div class="routeText">${routeText}</div>${btn('tree/M76/path/'+k,'הצגת קשרים ומקורות','tree','secondary')}</details>`
  }
  const note=explicit?p.notes.map((t,i)=>evidenceLine(k,i,t)).join(''):''
- const entries=personPictures(k)+eventSummary(k)+individualPassages(k)+sitesByPerson(k)+context
+ const entries=personPictures(k)+eventSummary(k)+extendedFamily(k)+individualPassages(k)+sitesByPerson(k)+context
  return `<div class="biography">${note?`<article class="prose bio">${note}</article>`:''}${entries?`<div class="evidenceMenu">${entries}</div>`:''}</div>`
 }
 

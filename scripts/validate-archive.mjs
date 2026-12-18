@@ -78,6 +78,10 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
   const data = archivesByLang[lang]
   const contribs = Array.isArray(data.contributions) ? data.contributions : []
   const contribSet = new Set()
+  const catalogue = path.join(rootDir, lang === 'ru' ? '' : lang, 'files.js')
+  const records = fs.existsSync(catalogue)
+   ? JSON.parse(fs.readFileSync(catalogue, 'utf8').trim().replace(/^window\.CATALOGUE=/, '').replace(/;$/, '')).records
+   : {}
 
   for (const c of contribs) {
    if (!c.id || !/^C\d+$/.test(c.id)) errors.push(`[${lang}] invalid contribution id: ${c.id}`)
@@ -136,6 +140,18 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
    }
    for (let i = 0; i < (p.noteLinks || []).length; i++) {
     const link = p.noteLinks[i]
+    if (link.length > 4) {
+     if (!Array.isArray(link[4]) || !(link[0] & 1)) {
+      errors.push(`[${lang}] person ${pid} noteLinks[${i}] invalid family register sources`)
+     } else {
+      for (const id of link[4]) {
+       if (typeof id !== 'string' || !Object.hasOwn(records, id)) errors.push(`[${lang}] person ${pid} noteLinks[${i}] references missing register ${id}`)
+      }
+     }
+    }
+    if (JSON.stringify(link[4] || []) !== JSON.stringify(base.people?.[pid]?.noteLinks?.[i]?.[4] || [])) {
+     errors.push(`[${lang}] person ${pid} noteLinks[${i}] family registers differ from ru`)
+    }
     if (!isOrigin(link[0])) errors.push(`[${lang}] person ${pid} noteLinks[${i}] invalid origin: ${link[0]}`)
     for (const cid of link[3] || []) {
      if (!contribSet.has(cid)) errors.push(`[${lang}] person ${pid} noteLinks[${i}] references missing contribution ${cid}`)
