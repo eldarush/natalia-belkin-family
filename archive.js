@@ -76,7 +76,7 @@ const photoGrid=(hs,context='',withCaptions=true)=>`<div class="photogrid">${hs.
 const albumCard=a=>`<a class="albumcard" href="#album/${a.slug}">${img(a.cover||a.rows[0],a.title)}<h3>${provenance(a.origin)}${html(a.title)}</h3><small>${itemsCount(a.rows.length)} · ${html(a.category)}</small></a>`
 const albumGrid=arr=>arr.length?`<div class="albumgrid">${arr.map(albumCard).join('')}</div>`:''
 const sourceCount=new Set(R.flatMap(r=>r.sources.map(s=>s.url))).size
-const routes=[['home','Главная'],['tree/M76','Древо'],['people','Люди'],['timeline','Хроника'],['albums','Альбомы'],['library','Читальня'],['folders','Папки'],['sources','Источники'],['contribute','Дополнить']]
+const routes=[['home','Главная'],['tree/M76','Древо'],['people','Люди'],['timeline','Хроника'],['albums','Альбомы'],['library','Читальня'],['folders','Папки'],['sources','Источники'],['gaps','Вопросы'],['contribute','Дополнить']]
 let route,params,cleanup=()=>{},pageNo=0
 const main=$('#content')
 function frame(active){

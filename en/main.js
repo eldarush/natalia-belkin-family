@@ -36,6 +36,7 @@ function routePage(){
   case 'story':storyPage(isNum?+a:-1);title=R[+a]?.title||title;break
   case 'sources':sourcesPage();break
   case 'source':sourceDetail(a);title=T[+a]||title;break
+  case 'gaps':gapsPage();title='Open questions';break
   case 'contribute':contributePage();title='Contribute to the archive';break
   case 'contribution':contributionDetailPage(a);title=contributionById(a)?'Contribution · '+contributionById(a).author:'Family contributions';break
   case 'search':searchPage();title='Search';break

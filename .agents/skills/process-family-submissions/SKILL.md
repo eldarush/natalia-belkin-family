@@ -78,25 +78,26 @@ For each unprocessed message ID:
 ### Step 4: Audit & Cross-Check in Detail
 For each submission, perform a structured 4-point audit:
 1. **Safety & Privacy Check**: Verify zero violations of the Privacy Policy or Decline Policy above (both automated scan AND visual inspection).
-2. **Archive Cross-Check**: Search `data.js` (`people`, `edges`, `stories`, `events`, `media`, `books`) for the mentioned people, dates, places, and relationships. Verify chronological and genealogical consistency.
+2. **Archive Cross-Check**: Search `data.js` (`people`, `edges`, `stories`, `events`, `media`, `books`, `gaps`) for the mentioned people, dates, places, and relationships. Verify chronological and genealogical consistency. Also check whether the email references a specific **`Gap ID: G<n>`** (from the `#gaps` Open Questions tab) OR resolves any **open** entry in `window.ARCHIVE.gaps` even when submitted as free text!
 3. **External Cross-Check (when applicable)**: If the submission cites a historical archive, cemetery record, Yad Vashem page, vital register, or public fact, cross-check via web search / source inspection.
 4. **Decision**:
    - **DECLINE**: Add `Natalia Belkin Archive` + `Natalia Belkin Archive/Declined` labels and remove `INBOX` (`gmail mutate batch-modify "<MSG_ID>" --add-labels "<FOLDER_ID>,<DECLINED_ID>" --remove-labels "INBOX"`), create a Gmail draft to yourself (`gmail mutate create-draft`) documenting why it was flagged & declined, and make ZERO repo changes for it.
    - **NEEDS REVIEW**: Add `Natalia Belkin Archive` + `Natalia Belkin Archive/Needs Review` labels and remove `INBOX` (`gmail mutate batch-modify "<MSG_ID>" --add-labels "<FOLDER_ID>,<REVIEW_ID>" --remove-labels "INBOX"`), create a Gmail draft explaining the open question / needed redaction, and make ZERO repo changes for it.
    - **APPROVE**: Proceed to Step 5.
 
-### Step 5: Ingest Approved Submission (Trilingual + Attribution + Clean Sources)
+### Step 5: Ingest Approved Submission (Trilingual + Attribution + Clean Sources + Gap Closure)
 For each approved submission:
 1. Ensure the repo is up to date (`git pull --rebase origin main`).
 2. Prepare a structured contribution patch JSON file (e.g. `/tmp/archive-inbox/<MESSAGE_ID>/patch.json`) containing:
    - `date`: submission date (`YYYY-MM-DD`)
-   - `kind`: `"correction"` | `"document"` | `"addition"` | `"note"`
+   - `kind`: `"correction"` | `"document"` | `"addition"` | `"gap_answer"` | `"note"`
    - `author`: trilingual object `{ "ru": "...", "en": "...", "he": "..." }` (contributor's name ONLY — NEVER include their email, phone, or address)
    - `relation`: optional trilingual relationship
    - `summary`: concise, respectful trilingual summary of what was added/corrected
    - `sourceFiles`: attached safe documents/scans to save permanently under `contributions/<id>/` with trilingual titles & notes (never save raw images with unstripped EXIF/GPS into `contributions/` — convert photos via `photos` so EXIF/GPS is stripped!)
    - `photos`: family photographs to convert to EXIF-stripped `.webp` into `i/<hash>.webp` with trilingual captions, places, years, and linked person IDs
    - `personUpdates`: verified field updates and/or new biographical notes in all 3 languages (RU, EN, HE)
+   - `closeGaps`: **mandatory whenever the verified submission answers any open item in `window.ARCHIVE.gaps`** (either via explicit `[Gap ID: G<n>]` or by matching free-text details to an open gap): array of `{ "id": "G<n>", "resolution": { "ru": "...", "en": "...", "he": "..." } }` so the gap automatically flips to `status: "closed"` with `closedBy: "C<n>"`, `closedDate`, and the verified resolution across RU/EN/HE. Leave partial answers as `personUpdates` while keeping the gap `open` until fully resolved!
 3. Dry-run first (automatically runs the sensitive-info scanner and full archive validator):
    ```bash
    node scripts/ingest-contribution.mjs --spec /tmp/archive-inbox/<MESSAGE_ID>/patch.json --dry-run

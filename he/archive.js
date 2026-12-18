@@ -76,7 +76,7 @@ const photoGrid=(hs,context='',withCaptions=true)=>`<div class="photogrid">${hs.
 const albumCard=a=>`<a class="albumcard" href="#album/${a.slug}">${img(a.cover||a.rows[0],a.title)}<h3>${provenance(a.origin)}${html(a.title)}</h3><small>${itemsCount(a.rows.length)} · ${html(a.category)}</small></a>`
 const albumGrid=arr=>arr.length?`<div class="albumgrid">${arr.map(albumCard).join('')}</div>`:''
 const sourceCount=new Set(R.flatMap(r=>r.sources.map(s=>s.url))).size
-const routes=[['home','בית'],['tree/M76','אילן היוחסין'],['people','אנשים'],['timeline','ציר הזמן'],['albums','אלבומים'],['library','ספרייה'],['folders','תיקיות'],['sources','מקורות'],['contribute','הוספה ותיקון']]
+const routes=[['home','בית'],['tree/M76','אילן היוחסין'],['people','אנשים'],['timeline','ציר הזמן'],['albums','אלבומים'],['library','ספרייה'],['folders','תיקיות'],['sources','מקורות'],['gaps','שאלות'],['contribute','הוספה ותיקון']]
 let route,params,cleanup=()=>{},pageNo=0
 const main=$('#content')
 function frame(active){

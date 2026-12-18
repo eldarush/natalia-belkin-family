@@ -23,7 +23,7 @@ const EDITIONS = {
  he: path.join(ROOT, 'he', 'data.js'),
 }
 const SAFE_EXT = /\.(jpe?g|png|webp|gif|pdf|docx?|txt|rtf|odt)$/i
-const VALID_KINDS = new Set(['correction', 'document', 'addition', 'note'])
+const VALID_KINDS = new Set(['correction', 'document', 'addition', 'note', 'gap_answer'])
 
 function parseArgs(argv) {
  const args = { dryRun: false, spec: '' }
@@ -250,6 +250,22 @@ function main() {
    }
   }
 
+  // Close resolved knowledge gaps (if spec.closeGaps provided)
+  const closedGapIds = []
+  if (Array.isArray(spec.closeGaps) && spec.closeGaps.length) {
+   data.gaps = Array.isArray(data.gaps) ? data.gaps : []
+   for (const cg of spec.closeGaps) {
+    const target = data.gaps.find(g => String(g.id).toUpperCase() === String(cg.id).toUpperCase())
+    if (!target) throw new Error(`[${lang}] Unknown gap ID in closeGaps: ${cg.id}`)
+    target.status = 'closed'
+    target.closedBy = id
+    target.closedDate = cg.date || spec.date
+    target.resolution = pickLang(cg.resolution, lang).trim()
+    closedGapIds.push(target.id)
+    for (const pid of target.ids || []) affectedPeople.add(pid)
+   }
+  }
+
   // Record contribution entry
   data.contributions.push({
    id,
@@ -262,6 +278,7 @@ function main() {
    docs: spec.docs || [],
    stories: Array.from(addedStories),
    media: addedMedia,
+   ...(closedGapIds.length ? { closedGaps: closedGapIds } : {}),
    sources: preparedSources.map(s => ({
     title: pickLang(s.title, lang),
     file: s.file,

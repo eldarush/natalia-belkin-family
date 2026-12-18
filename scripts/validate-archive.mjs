@@ -170,6 +170,44 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
   }
  }
 
+ // 2.7. Knowledge gaps parity & privacy validation (optional window.ARCHIVE.gaps)
+ const VALID_GAP_STATUS = new Set(['open', 'closed'])
+ const VALID_GAP_BRANCH = new Set(['mother', 'father', 'both'])
+ const VALID_GAP_CAT = new Set(['dates', 'kinship', 'identity', 'photo', 'document', 'place', 'story', 'verification'])
+ const VALID_GAP_PRI = new Set(['high', 'medium', 'low'])
+ const ruGaps = Array.isArray(archivesByLang.ru.gaps) ? archivesByLang.ru.gaps : []
+ const ruGapIds = ruGaps.map(g => g.id)
+ for (const lang of ['ru', 'en', 'he']) {
+  const data = archivesByLang[lang]
+  const gaps = Array.isArray(data.gaps) ? data.gaps : []
+  const seen = new Set()
+  for (const g of gaps) {
+   if (!/^G\d+$/.test(g.id || '')) errors.push(`[${lang}] Invalid gap id: ${g.id}`)
+   if (seen.has(g.id)) errors.push(`[${lang}] Duplicate gap id: ${g.id}`)
+   seen.add(g.id)
+   if (!VALID_GAP_STATUS.has(g.status)) errors.push(`[${lang}] Gap ${g.id} invalid status: ${g.status}`)
+   if (!VALID_GAP_BRANCH.has(g.branch)) errors.push(`[${lang}] Gap ${g.id} invalid branch: ${g.branch}`)
+   if (!VALID_GAP_CAT.has(g.category)) errors.push(`[${lang}] Gap ${g.id} invalid category: ${g.category}`)
+   if (g.priority && !VALID_GAP_PRI.has(g.priority)) errors.push(`[${lang}] Gap ${g.id} invalid priority: ${g.priority}`)
+   for (const pid of g.ids || []) if (!data.people[pid]) errors.push(`[${lang}] Gap ${g.id} unknown person ${pid}`)
+   for (const h of g.media || []) if (!data.media[h]) errors.push(`[${lang}] Gap ${g.id} unknown media ${h}`)
+   for (const d of g.docs || []) if (!data.texts[d]) errors.push(`[${lang}] Gap ${g.id} unknown doc ${d}`)
+   if (g.closedBy && !(data.contributions || []).some(c => c.id === g.closedBy)) {
+    errors.push(`[${lang}] Gap ${g.id} closedBy unknown contribution ${g.closedBy}`)
+   }
+   const gText = [g.title, g.question, g.context, g.resolution].filter(Boolean).join('\n---\n')
+   for (const f of scanText(gText, `${lang}:gap:${g.id}`)) {
+    errors.push(`[${lang}] Gap ${g.id} failed privacy scan [${f.type}]: ${f.detail}`)
+   }
+  }
+  if (lang !== 'ru') {
+   const ids = gaps.map(g => g.id)
+   if (ids.length !== ruGapIds.length || ids.some((id, i) => id !== ruGapIds[i])) {
+    errors.push(`[${lang}] gaps IDs/order do not match ru (${ids.length} vs ${ruGapIds.length})`)
+   }
+  }
+ }
+
  const MEDIA_NOTES_EDITIONS = [
   { lang: 'ru', file: path.join(rootDir, 'media-notes.js') },
   { lang: 'en', file: path.join(rootDir, 'en', 'media-notes.js') },

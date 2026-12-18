@@ -36,6 +36,7 @@ function routePage(){
   case 'story':storyPage(isNum?+a:-1);title=R[+a]?.title||title;break
   case 'sources':sourcesPage();break
   case 'source':sourceDetail(a);title=T[+a]||title;break
+  case 'gaps':gapsPage();title='שאלות פתוחות';break
   case 'contribute':contributePage();title='הוספה ותיקון בארכיון';break
   case 'contribution':contributionDetailPage(a);title=contributionById(a)?'תרומה · '+contributionById(a).author:'תרומות המשפחה';break
   case 'search':searchPage();title='חיפוש';break

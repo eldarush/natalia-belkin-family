@@ -87,9 +87,125 @@ function contribKindLabel(kind){
   correction:loc('Исправление','Correction','תיקון'),
   document:loc('Новый документ или снимок','New document or photo','מסמך או תמונה חדשה'),
   addition:loc('Дополнение к архиву','Archive addition','תוספת לארכיון'),
+  gap_answer:loc('Ответ на открытый вопрос','Answer to an open question','תשובה לשאלה פתוחה'),
   note:loc('Заметка или воспоминание','Note or memory','הערה או זיכרון')
  }
  return map[kind]||loc('Дополнение родных','Family contribution','תרומת המשפחה')
+}
+function getGaps(){
+ return Array.isArray(window.ARCHIVE?.gaps)?window.ARCHIVE.gaps:[]
+}
+function gapById(id){
+ if(!id)return null
+ const key=String(id).toUpperCase()
+ return getGaps().find(g=>String(g.id).toUpperCase()===key)||null
+}
+function gapBranchLabel(b){
+ if(b==='mother')return loc('Линия матери (Мария)','Mother’s side (Maria)','צד האם (מריה)')
+ if(b==='father')return loc('Линия отца (Раффи)','Father’s side (Raffy)','צד האב (רפי)')
+ return loc('Обе линии','Both sides','שני הצדדים')
+}
+function gapCategoryLabel(c){
+ const map={
+  dates:loc('Даты','Dates','תאריכים'),
+  kinship:loc('Родство','Kinship','קרבה משפחתית'),
+  identity:loc('Имя и личность','Identity','זהות ושם'),
+  photo:loc('Фотография','Photograph','תצלום'),
+  document:loc('Документ','Document','מסמך'),
+  place:loc('Место','Place','מקום'),
+  story:loc('История','Story','סיפור'),
+  verification:loc('Сверка данных','Verification','אימות פרטים')
+ }
+ return map[c]||c
+}
+function gapPriorityLabel(p){
+ if(p==='high')return loc('Важно','High','גבוה')
+ if(p==='low')return loc('Дополнительно','Low','נמוך')
+ return loc('Обычно','Medium','בינוני')
+}
+function personGapsBlock(k){
+ const listG=getGaps().filter(g=>g.status==='open'&&(g.ids||[]).includes(k))
+ if(!listG.length)return ''
+ const title=loc('Что ещё предстоит уточнить','Open questions to verify','שאלות פתוחות לאימות')
+ return `<div class="gapInlineBlock"><h4>${html(title)}</h4><ul>${listG.map(g=>`<li><strong>${html(g.id)}</strong>: ${html(g.question)} <a class="gapReplyLink" href="#contribute?gap=${html(g.id)}&person=${html(k)}">${html(loc('Ответить','Answer','מענה'))}</a></li>`).join('')}</ul></div>`
+}
+function gapsPage(){
+ const all=getGaps()
+ const openList=all.filter(g=>g.status==='open')
+ const closedList=all.filter(g=>g.status==='closed')
+ const motherOpen=openList.filter(g=>g.branch==='mother'||g.branch==='both').length
+ const fatherOpen=openList.filter(g=>g.branch==='father'||g.branch==='both').length
+ const initStatus=params.get('status')||'open'
+ const initBranch=params.get('branch')||''
+ const initCat=params.get('cat')||''
+ const initQ=params.get('q')||''
+ const statusOpts=[['open',loc('Открытые вопросы','Open questions','שאלות פתוחות')],['closed',loc('Закрытые','Closed','שאלות שנסגרו')],['all',loc('Все','All','הכל')]]
+ const branchOpts=[['',loc('Обе ветви','Both sides','שני הצדדים')],['mother',gapBranchLabel('mother')],['father',gapBranchLabel('father')],['both',gapBranchLabel('both')]]
+ const catOpts=[['',loc('Все темы','All topics','כל הנושאים')],['dates',gapCategoryLabel('dates')],['kinship',gapCategoryLabel('kinship')],['identity',gapCategoryLabel('identity')],['photo',gapCategoryLabel('photo')],['document',gapCategoryLabel('document')],['place',gapCategoryLabel('place')],['story',gapCategoryLabel('story')],['verification',gapCategoryLabel('verification')]]
+ main.innerHTML=back('home',loc('Главная','Home','בית'))+
+ pageTitle(
+  loc('Открытые вопросы и пробелы','Open questions & unverified gaps','שאלות פתוחות ופערים לאימות'),
+  loc('Места в семейном древе, которые пока не удалось подтвердить по документам и открытым архивам. Вы можете ответить на любой вопрос — ответ придёт на проверку по почте, добавится с вашим именем, а вопрос автоматически закроется.','Places in the family archive that could not yet be verified from documents or public records. Click Answer on any item to send what you know via the same reviewed submission form — once verified, your name is credited and the gap closes automatically.','מקומות בארכיון המשפחתי שטרם ניתן היה לאמת ממסמכים או מארכיונים גלויים. לחצו על ״לשליחת תשובה״ כדי למלא פרטים באותו טופס בדיקה — לאחר אימות שמכם יופיע והפער ייסגר אוטומטית.'),
+  btn('contribute?type=gap_answer',loc('Предложить уточнение','Submit an answer','שליחת מידע'),'edit')
+ )+
+ `<div class="gapStats">
+   <div class="gapStat"><strong>${size(openList.length)}</strong><span>${html(loc('Открыто','Open','פתוחות'))}</span></div>
+   <div class="gapStat"><strong>${size(closedList.length)}</strong><span>${html(loc('Закрыто','Closed','נסגרו'))}</span></div>
+   <div class="gapStat"><strong>${size(motherOpen)}</strong><span>${html(loc('Линия матери (Мария)','Mother’s side (Maria)','צד האם (מריה)'))}</span></div>
+   <div class="gapStat"><strong>${size(fatherOpen)}</strong><span>${html(loc('Линия отца (Раффи)','Father’s side (Raffy)','צד האב (רפי)'))}</span></div>
+  </div>
+  <div class="filters">
+   ${field('gQ',loc('Имя, фамилия, город, номер вопроса…','Name, surname, place, gap ID…','שם, משפחה, עיר, מזהה…'),initQ)}
+   ${select('gStatus',loc('Статус','Status','מצב'),statusOpts,initStatus)}
+   ${select('gBranch',loc('Ветвь','Side','ענף'),branchOpts,initBranch)}
+   ${select('gCat',loc('Тема','Topic','נושא'),catOpts,initCat)}
+  </div>
+  <p class="resultCount" id="gCount" aria-live="polite"></p>
+  <div id="gList" class="gapGrid"></div>`
+ function render(){
+  const q=$('#gQ').value,st=$('#gStatus').value,br=$('#gBranch').value,cat=$('#gCat').value
+  const found=all.filter(g=>{
+   if(st!=='all'&&g.status!==st)return false
+   if(br&&g.branch!==br&&!(br!=='both'&&g.branch==='both'))return false
+   if(cat&&g.category!==cat)return false
+   const hay=norm([g.id,g.title,g.question,g.context,g.resolution,...(g.ids||[]).map(k=>cacheNames[k]||k)].join(' '))
+   return matches(hay,q)
+  })
+  const order={high:0,medium:1,low:2}
+  found.sort((a,b)=>(a.status===b.status?((order[a.priority]??1)-(order[b.priority]??1)||(+a.id.slice(1)-+b.id.slice(1))):(a.status==='open'?-1:1)))
+  replaceQuery({q,status:st==='open'?'':st,branch:br,cat})
+  $('#gCount').textContent=plural(found.length,loc('вопрос','question','שאלה'),loc('вопроса','questions','שאלות'),loc('вопросов','questions','שאלות'))
+  if(!found.length){$('#gList').innerHTML=empty(loc('По выбранным фильтрам вопросов нет.','No matching questions found.','לא נמצאו שאלות מתאימות.'));return}
+  $('#gList').innerHTML=found.map(g=>{
+   const ppl=(g.ids||[]).filter(k=>P[k])
+   const pics=(g.media||[]).filter(h=>M[h])
+   const docs=(g.docs||[]).filter(n=>T[n])
+   const primaryPerson=ppl[0]||''
+   const cObj=g.closedBy?contributionById(g.closedBy):null
+   return `<article class="gapCard ${g.status==='closed'?'closed':'open'} pri-${html(g.priority||'medium')}">
+    <div class="gapMeta">
+     <span class="gapId">${html(g.id)}</span>
+     <span class="gapStatus ${html(g.status)}">${html(g.status==='closed'?loc('Закрыт','Closed','סגור'):loc('Открыт','Open','פתוח'))}</span>
+     <span class="gapTag">${html(gapBranchLabel(g.branch))}</span>
+     <span class="gapTag">${html(gapCategoryLabel(g.category))}</span>
+     ${g.status==='open'?`<span class="gapPri pri-${html(g.priority||'medium')}">${html(gapPriorityLabel(g.priority))}</span>`:''}
+    </div>
+    <h3>${html(g.title)}</h3>
+    <p class="gapQuestion">${html(g.question)}</p>
+    ${g.context?`<p class="gapContext">${html(g.context)}</p>`:''}
+    ${ppl.length?`<div class="gapLinks">${ppl.map(k=>`<a class="gapChip" href="#person/${html(k)}">${html(name(k))}${years(k)?` <small>${html(years(k))}</small>`:''}</a>`).join('')}</div>`:''}
+    ${pics.length?`<div class="gapThumbs">${pics.slice(0,4).map(h=>viewPhoto(h,M[h]?.caption||g.title,'gap/'+g.id)).join('')}</div>`:''}
+    ${docs.length?`<div class="gapDocs">${docs.map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${icon('book',15)} ${html(T[n])}</a>`).join('')}</div>`:''}
+    ${g.status==='closed'?`<div class="gapResolved">${provenance(cObj?4:2)}<div><strong>${html(loc('Закрыто','Resolved','נסגר'))}${g.closedDate?' · '+html(g.closedDate):''}</strong><p>${html(g.resolution||'')}</p>${cObj?`<a href="#contribution/${html(cObj.id)}">${html(loc('Открыть вклад ','View contribution ','לפתיחת התרומה ')+cObj.id+' · '+cObj.author)}</a>`:''}</div></div>`:
+    `<div class="gapAction"><a class="primary" href="#contribute?gap=${html(g.id)}&type=gap_answer${primaryPerson?'&person='+html(primaryPerson):''}">${icon('edit',17)} ${html(loc('Заполнить / ответить','Fill in / answer','למילוי תשובה'))}</a></div>`}
+   </article>`
+  }).join('')
+ }
+ $('#gQ').oninput=debounce(render,120)
+ $('#gStatus').onchange=render
+ $('#gBranch').onchange=render
+ $('#gCat').onchange=render
+ render()
 }
 function contributionByline(ids){
  const list=uniq((ids||[]).map(id=>contributionById(id)?.author).filter(Boolean))
@@ -141,9 +257,10 @@ function personContributionsBlock(k){
   ...getContributions().filter(c=>(c.ids||[]).includes(k)).map(c=>c.id)
  ])
  const rows=linkedIds.map(contributionById).filter(Boolean)
- if(!rows.length)return ''
+ const openGapsHtml=personGapsBlock(k)
+ if(!rows.length)return openGapsHtml
  const title=loc('Дополнения и исправления родных','Family contributions & corrections','תרומות ותיקונים מבני משפחה')
- return `<div class="contribSection"><h4>${provenance(4,true)} · ${html(title)}</h4><div class="contribList">${rows.map(c=>`<div class="contribCard"><div class="contribHead"><a href="#contribution/${html(c.id)}"><strong>${html(c.author)}</strong></a><small>${html([contribKindLabel(c.kind),c.date].filter(Boolean).join(' · '))}</small></div><p>${html(c.summary)}</p>${(c.sources||[]).length?`<div class="contribFiles">${c.sources.map(contributionSourceHtml).join('')}</div>`:''}</div>`).join('')}</div></div>`
+ return `${openGapsHtml}<div class="contribSection"><h4>${provenance(4,true)} · ${html(title)}</h4><div class="contribList">${rows.map(c=>`<div class="contribCard"><div class="contribHead"><a href="#contribution/${html(c.id)}"><strong>${html(c.author)}</strong></a><small>${html([contribKindLabel(c.kind),c.date].filter(Boolean).join(' · '))}</small></div><p>${html(c.summary)}</p>${(c.sources||[]).length?`<div class="contribFiles">${c.sources.map(contributionSourceHtml).join('')}</div>`:''}</div>`).join('')}</div></div>`
 }
 function storyContributionBlock(r){
  if(!r)return ''
@@ -220,21 +337,28 @@ function scanClientSensitive(text){
  return uniq(found)
 }
 function contributePage(){
- const prePerson=params.get('person')&&P[params.get('person')]?params.get('person'):''
+ const preGapObj=gapById(params.get('gap'))
+ const preGap=preGapObj?preGapObj.id:''
+ const rawPerson=params.get('person')||(preGapObj?.ids?.[0]||'')
+ const prePerson=rawPerson&&P[rawPerson]?rawPerson:''
  const preStory=params.get('story')&&R[+params.get('story')]?+params.get('story'):-1
- const preSubject=prePerson?name(prePerson):preStory>=0?R[preStory].title:(params.get('subject')||'')
- const preContext=prePerson?`#person/${prePerson}`:preStory>=0?`#story/${preStory}`:(params.get('from')||location.hash)
+ const preSubject=prePerson?name(prePerson):preStory>=0?R[preStory].title:(preGapObj?.title||params.get('subject')||'')
+ const preContext=preGap?`#gaps?gap=${preGap}`:prePerson?`#person/${prePerson}`:preStory>=0?`#story/${preStory}`:(params.get('from')||location.hash)
  const types=[
+  ['gap_answer',loc('Ответить на открытый вопрос (пробел в архиве)','Answer an open question / knowledge gap','מענה לשאלה פתוחה (פער בארכיון)')],
   ['correction',loc('Исправить ошибку или уточнить данные','Correct existing information','תיקון מידע קיים')],
   ['document',loc('Прислать документ, письмо или фотографию','Submit a new document, letter or photo','שליחת מסמך, מכתב או תמונה חדשה')],
   ['addition',loc('Добавить нового родственника или историю','Add a new relative or family story','הוספת קרוב משפחה או סיפור חדש')],
   ['note',loc('Написать заметку или воспоминание в свободной форме','Share a free-text note or memory','כתיבת הערה או זיכרון בטקסט חופשי')]
  ]
+ const defaultType=preGap?'gap_answer':(params.get('type')||'correction')
+ const gapBanner=preGapObj?`<div class="gapFormBanner"><strong>${html(loc('Ответ на вопрос ','Answering open question ','מענה לשאלה פתוחה ')+preGapObj.id)} · ${html(gapBranchLabel(preGapObj.branch))}</strong><p>${html(preGapObj.question)}</p>${preGapObj.context?`<small>${html(preGapObj.context)}</small>`:''}</div>`:''
  main.innerHTML=back('home',loc('Главная','Home','בית'))+
  pageTitle(
   loc('Дополнить семейный архив','Contribute to the archive','הוספה ותיקון בארכיון'),
   loc('Пришлите новые документы, фотографии, исправления или любые воспоминания в свободной форме. После проверки изменения появятся на сайте с особой отметкой и вашим именем.','Submit new documents, photographs, corrections or any free-text memories. After verification, approved updates appear on the site with a dedicated mark, your name and the saved source.','שלחו מסמכים חדשים, תמונות, תיקונים או כל הערה בטקסט חופשי. לאחר בדיקה ואימות, העדכונים שאושרו יופיעו באתר עם סימון ייעודי, שמכם והמקור שנשמר.')
  )+
+ gapBanner+
  `<div class="privacyNotice" role="note">
    <strong>${icon('lock',18)} ${html(loc('Защита личных данных — пожалуйста, прочтите перед отправкой','Privacy notice — please read before submitting','שמירה על פרטיות — אנא קראו לפני השליחה'))}</strong>
    <p>${html(loc('Архив доступен в интернете, поэтому не указывайте и не загружайте ничего личного или секретного.','This archive is published online, so please never write or upload private or sensitive information.','הארכיון זמין באינטרנט, ולכן אנא אל תכתבו ואל תעלו מידע פרטי או רגיש.'))}</p>
@@ -251,6 +375,7 @@ function contributePage(){
    <input type="hidden" name="_captcha" value="false">
    <input type="hidden" name="archive_language" value="${html(language)}">
    <input type="hidden" name="target_person_id" id="cPersonId" value="${html(prePerson)}">
+   <input type="hidden" name="gap_id" id="cGapId" value="${html(preGap)}">
    <input type="hidden" name="page_context" value="${html(preContext)}">
 
    <div class="formGrid">
@@ -268,7 +393,7 @@ function contributePage(){
 
    <div class="formField">
     <label for="cType">${html(loc('Что вы хотите отправить?','What are you submitting?','מה ברצונכם לשלוח?'))}</label>
-    <select id="cType" name="submission_type">${options(types,params.get('type')||'correction')}</select>
+    <select id="cType" name="submission_type">${options(types,defaultType)}</select>
    </div>
 
    <div class="formField">
@@ -449,6 +574,8 @@ function contributePage(){
     uploadedFiles.push({fileId:up.fileId,fileUrl:up.fileUrl,name:up.name,size:up.size})
    }
    submitBtn.textContent=loc('Сохранение и отправка…','Finishing submission…','מסיים שליחה…')
+   const gapIdVal=$('#cGapId')?.value||''
+   const emailDetails=gapIdVal?`[Gap ID: ${gapIdVal}] ${preGapObj?.title||''}\n\n${details}`:details
    await postAppsScript({
     action:'submit',
     honey:honeyVal,
@@ -459,8 +586,9 @@ function contributePage(){
     submission_type:$('#cType').value,
     target_subject:$('#cTarget').value.trim(),
     target_person_id:$('#cPersonId').value,
+    gap_id:gapIdVal,
     page_context:preContext,
-    details,
+    details:emailDetails,
     source_notes:sourceNotes,
     submitted_at:new Date().toISOString(),
     folderUrl,

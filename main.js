@@ -36,6 +36,7 @@ function routePage(){
   case 'story':storyPage(isNum?+a:-1);title=R[+a]?.title||title;break
   case 'sources':sourcesPage();break
   case 'source':sourceDetail(a);title=T[+a]||title;break
+  case 'gaps':gapsPage();title='Открытые вопросы';break
   case 'contribute':contributePage();title='Дополнить архив';break
   case 'contribution':contributionDetailPage(a);title=contributionById(a)?'Дополнение · '+contributionById(a).author:'Дополнения родных';break
   case 'search':searchPage();title='Поиск';break
