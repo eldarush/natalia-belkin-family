@@ -66,6 +66,15 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
    if (!Array.isArray(context) || context.some(id => !m.ids?.includes(id))) {
     errors.push(`[${lang}] media ${h} has an invalid contextual link`)
    }
+   if (m.possibleIds !== undefined) {
+    if (!Array.isArray(m.possibleIds) || !m.possibleIds.length || new Set(m.possibleIds).size !== m.possibleIds.length ||
+        m.possibleIds.some(id => !context.includes(id) || data.people[id]?.photos?.includes(h) || !data.people[id]?.related?.includes(h))) {
+     errors.push(`[${lang}] media ${h} has an invalid tentative identification`)
+    }
+   }
+   if (JSON.stringify(m.possibleIds) !== JSON.stringify(base.media[h]?.possibleIds)) {
+    errors.push(`[${lang}] media ${h} tentative identities disagree with ru`)
+   }
    if (JSON.stringify(context) !== JSON.stringify(base.media[h]?.contextIds || [])) {
     errors.push(`[${lang}] media ${h} context disagrees with ru`)
    }

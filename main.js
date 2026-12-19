@@ -30,7 +30,7 @@ function routePage(){
   case 'timeline':timeline();break
   case 'albums':albumsPage();break
   case 'films':title=filmPage(a);break
-  case 'album':albumPage(a);title=A.find(v=>v.slug===a)?.title||title;break
+  case 'album':albumPage(a,b);title=A.find(v=>v.slug===a)?.title||title;break
   case 'library':libraryPage();break
   case 'read':reading(isNum?+a:0,b);title=B[+a]?.title||title;break
   case 'stories':storiesPage();title='Истории семьи';break
@@ -138,7 +138,8 @@ function person(k){
  const groups=[['Родители',parentIds(k)],['Браки и семья',kin(k,'partner')],['Дети',childIds(k)],['Братья и сёстры',siblings(k)],['Другие связи',other]]
  const mediaItems=uniq([...p.photos.slice(1),...p.related||[]]).filter(h=>inSource(M[h].origin))
  const shots=mediaItems.filter(h=>!M[h].contextIds?.includes(k))
- const contextual=mediaItems.filter(h=>M[h].contextIds?.includes(k))
+ const possible=mediaItems.filter(h=>M[h].possibleIds?.includes(k))
+ const contextual=mediaItems.filter(h=>M[h].contextIds?.includes(k)&&!M[h].possibleIds?.includes(k))
  const facts=(p.photoNotes||[]).filter(n=>inSource(n.origin)).map(n=>`<article class="photoFact"><p>${provenance(n.origin)}${html(n.text)}</p><div>${n.media.map(h=>viewPhoto(h,mediaText(h),'person/'+k)).join('')}</div></article>`).join('')
  const articles=p.sources.map(Number),albums=A.filter(a=>inSource(a.origin)&&a.ids.includes(k))
  const paths='M76'
@@ -149,6 +150,7 @@ function person(k){
  return `<div class="relative">${profile(v,relationLabel(v,direction?.t||'sibling',d),'person',kinMark(k,v),d)}<a class="ib" href="#tree/${v}" aria-label="Древо · ${html(name(v))}">${icon('tree')}</a></div>`}).join('')}</section>`:'').join('')}</div>
  ${section('Сведения со снимков',facts)}
  ${section('Фотографии и документы',shots.length?photoGrid(shots,'person/'+k):'')}
+ ${possible.length?`<details class="contextPhotos possiblePhotos"><summary>Предположительные опознания · ${possible.length}</summary><p>Эти предположения основаны на семейных рассказах и деталях снимков. Откройте фотографию, чтобы увидеть основания.</p>${photoGrid(possible,'person/'+k)}</details>`:''}
  ${contextual.length?`<details class="contextPhotos"><summary>Из связанных альбомов · ${contextual.length}</summary><p>Здесь человек упомянут в связи с альбомом, событием или документом. Он может не быть в кадре.</p>${photoGrid(contextual,'person/'+k)}</details>`:''}
  ${section('Истории',stories(articles))}
  ${section('Семейные источники',docList(p.docs))}
