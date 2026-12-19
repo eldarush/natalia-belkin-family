@@ -36,10 +36,16 @@ function photoSlide(delta){
  scale=1
  const st=R.findIndex(r=>r.pic===h)
  const storyIds=uniq([st>=0?st:null,...(mn.stories||[])].filter(x=>x!=null&&R[x]))
+ const [book,page,paragraph]=mn.citation||[]
+ const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">Источник, с. <bdi>${html(page)}</bdi></a>`:''
+ const photoLinks=m.ids.map(k=>{
+  const label=m.contextIds?.includes(k)?'<small>В тексте · </small>':''
+  return `<a href="#person/${k}">${label}${html(name(k))}</a>`
+ }).join('')
  const txHtml=mn.transcript?`<details class="lightTranscript"${mn.transcript.length<=1200?' open':''}><summary>Расшифровка текста</summary><div class="transcriptBody" dir="auto">${html(mn.transcript)}</div></details>`:''
  viewer.innerHTML=`<div class="lightTop"><span>${currentPhoto+1} / ${currentSet.length}</span><div>${button('smaller','sub','Уменьшить')}${button('original','fit','По размеру окна')}${button('larger','add','Увеличить')}${button('close','close','Закрыть')}</div></div>
  <div class="lightStage">${currentSet.length>1?button('prev','left','Предыдущий снимок'):''}<div class="lightImage" tabindex="0">${img(h,m.caption,'',true)}</div>${currentSet.length>1?button('next','right','Следующий снимок'):''}</div>
- <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2>${mn.desc?`<p class="lightDesc">${html(mn.desc)}</p>`:''}${txHtml}<div>${m.mini?'<span>Сохранившаяся миниатюра</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Архивная запись${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">В папке ${html(m.original||'')}</a>`:(mn.folder?`<span class="lightFolder">${html(mn.folder)}${mn.file?' / '+html(mn.file):''}</span>`:'')}${storyIds.map(i=>`<a href="#story/${i}">${html(R[i].title)}</a>`).join('')}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${m.ids.map(k=>`<a href="#person/${k}">${html(name(k))}</a>`).join('')}${m.docs.filter(n=>T[n]).map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${html(T[n])}</a>`).join('')}</div></div>`
+ <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2>${mn.desc?`<p class="lightDesc">${html(mn.desc)}</p>`:''}${txHtml}<div>${citation}${m.mini?'<span>Сохранившаяся миниатюра</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Архивная запись${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">В папке ${html(m.original||'')}</a>`:(mn.folder?`<span class="lightFolder">${html(mn.folder)}${mn.file?' / '+html(mn.file):''}</span>`:'')}${storyIds.map(i=>`<a href="#story/${i}">${html(R[i].title)}</a>`).join('')}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${photoLinks}${m.docs.filter(n=>T[n]).map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${html(T[n])}</a>`).join('')}</div></div>`
  if(delta)$('#viewer [data-act="'+(delta>0?'next':'prev')+'"]')?.focus({preventScroll:true})
  else $('#viewer [data-act="close"]').focus({preventScroll:true})
  let x=0,y=0

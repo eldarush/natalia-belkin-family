@@ -37,10 +37,16 @@ function photoSlide(delta){
  const st=R.findIndex(r=>r.pic===h)
  const storyIds=uniq([st>=0?st:null,...(mn.stories||[])].filter(x=>x!=null&&R[x]))
  const origTx=mn.originalTranscript&&mn.originalTranscript!==mn.transcript?`<details class="transcriptOrig"><summary>הטקסט המקורי</summary><div class="transcriptBody" dir="auto">${html(mn.originalTranscript)}</div></details>`:''
+ const [book,page,paragraph]=mn.citation||[]
+ const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">מקור, עמ׳ <bdi>${html(page)}</bdi></a>`:''
+ const photoLinks=m.ids.map(k=>{
+  const label=m.contextIds?.includes(k)?'<small>בהקשר · </small>':''
+  return `<a href="#person/${k}">${label}${html(name(k))}</a>`
+ }).join('')
  const txHtml=mn.transcript?`<details class="lightTranscript"${mn.transcript.length<=1200?' open':''}><summary>תמלול הטקסט</summary><div class="transcriptBody" dir="auto">${html(mn.transcript)}</div>${origTx}</details>`:''
  viewer.innerHTML=`<div class="lightTop"><span>${currentPhoto+1} / ${currentSet.length}</span><div>${button('smaller','sub','הקטנה')}${button('original','fit','התאמה לחלון')}${button('larger','add','הגדלה')}${button('close','close','סגירה')}</div></div>
  <div class="lightStage">${currentSet.length>1?button('prev','left','התמונה הקודמת'):''}<div class="lightImage" tabindex="0">${img(h,m.caption,'',true)}</div>${currentSet.length>1?button('next','right','התמונה הבאה'):''}</div>
- <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2>${mn.desc?`<p class="lightDesc">${html(mn.desc)}</p>`:''}${txHtml}<div>${m.mini?'<span>תמונה ממוזערת שנשמרה</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}רשומה ארכיונית${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">בתיקייה ${html(m.original||'')}</a>`:(mn.folder?`<span class="lightFolder">${html(mn.folder)}${mn.file?' / '+html(mn.file):''}</span>`:'')}${storyIds.map(i=>`<a href="#story/${i}">${html(R[i].title)}</a>`).join('')}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${m.ids.map(k=>`<a href="#person/${k}">${html(name(k))}</a>`).join('')}${m.docs.filter(n=>T[n]).map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${html(T[n])}</a>`).join('')}</div></div>`
+ <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2>${mn.desc?`<p class="lightDesc">${html(mn.desc)}</p>`:''}${txHtml}<div>${citation}${m.mini?'<span>תמונה ממוזערת שנשמרה</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}רשומה ארכיונית${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">בתיקייה ${html(m.original||'')}</a>`:(mn.folder?`<span class="lightFolder">${html(mn.folder)}${mn.file?' / '+html(mn.file):''}</span>`:'')}${storyIds.map(i=>`<a href="#story/${i}">${html(R[i].title)}</a>`).join('')}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${photoLinks}${m.docs.filter(n=>T[n]).map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${html(T[n])}</a>`).join('')}</div></div>`
  if(delta)$('#viewer [data-act="'+(delta>0?'next':'prev')+'"]')?.focus({preventScroll:true})
  else $('#viewer [data-act="close"]').focus({preventScroll:true})
  let x=0,y=0
