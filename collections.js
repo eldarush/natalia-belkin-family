@@ -39,7 +39,7 @@ function photoSlide(delta){
  const [diary,entry]=mn.diaryEntry||[]
  const diaryLink=B[diary]&&Number.isInteger(entry)?`<a class="diarySource" href="#read/${diary}/${entry}">В дневнике Натальи</a>`:''
  const otherFrame=(key,label)=>M[key]&&inSource(M[key].origin)?`<button type="button" class="otherFrame" data-photo="${key}" data-set="${html(origin)}">${label}</button>`:''
- const extraFrames=otherFrame(mn.fullFrame,'Полный снимок')+(mn.portraitDetails||[]).map(k=>otherFrame(k,'Фрагмент снимка')).join('')+(mn.copies||[]).map(k=>otherFrame(k,'Другая копия')).join('')
+ const extraFrames=otherFrame(mn.reverse,'Оборотная сторона')+otherFrame(mn.front,'Лицевая сторона')+otherFrame(mn.fullFrame,'Полный снимок')+(mn.portraitDetails||[]).map(k=>otherFrame(k,'Фрагмент снимка')).join('')+(mn.copies||[]).map(k=>otherFrame(k,'Другая копия')).join('')
  const [book,page,paragraph]=mn.citation||[]
  const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">Источник, с. <bdi>${html(page)}</bdi></a>`:''
  const dates=[['Дата на снимке',mn.imprint],['Дата камеры',mn.cameraDate],['Период папки',mn.albumPeriod],['В названии файла',mn.filePeriod]]

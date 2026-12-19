@@ -40,7 +40,7 @@ function photoSlide(delta){
  const [diary,entry]=mn.diaryEntry||[]
  const diaryLink=B[diary]&&Number.isInteger(entry)?`<a class="diarySource" href="#read/${diary}/${entry}">In Natalia’s diary</a>`:''
  const otherFrame=(key,label)=>M[key]&&inSource(M[key].origin)?`<button type="button" class="otherFrame" data-photo="${key}" data-set="${html(origin)}">${label}</button>`:''
- const extraFrames=otherFrame(mn.fullFrame,'Full photograph')+(mn.portraitDetails||[]).map(k=>otherFrame(k,'Portrait detail')).join('')+(mn.copies||[]).map(k=>otherFrame(k,'Other copy')).join('')
+ const extraFrames=otherFrame(mn.reverse,'Back of photograph')+otherFrame(mn.front,'Front of photograph')+otherFrame(mn.fullFrame,'Full photograph')+(mn.portraitDetails||[]).map(k=>otherFrame(k,'Portrait detail')).join('')+(mn.copies||[]).map(k=>otherFrame(k,'Other copy')).join('')
  const [book,page,paragraph]=mn.citation||[]
  const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">Source, p. <bdi>${html(page)}</bdi></a>`:''
  const dates=[['Printed date',mn.imprint],['Camera date',mn.cameraDate],['Folder period',mn.albumPeriod],['In filename',mn.filePeriod]]

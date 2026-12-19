@@ -40,7 +40,7 @@ function photoSlide(delta){
  const [diary,entry]=mn.diaryEntry||[]
  const diaryLink=B[diary]&&Number.isInteger(entry)?`<a class="diarySource" href="#read/${diary}/${entry}">ביומנה של נטליה</a>`:''
  const otherFrame=(key,label)=>M[key]&&inSource(M[key].origin)?`<button type="button" class="otherFrame" data-photo="${key}" data-set="${html(origin)}">${label}</button>`:''
- const extraFrames=otherFrame(mn.fullFrame,'התצלום המלא')+(mn.portraitDetails||[]).map(k=>otherFrame(k,'קטע מהתצלום')).join('')+(mn.copies||[]).map(k=>otherFrame(k,'עותק נוסף')).join('')
+ const extraFrames=otherFrame(mn.reverse,'גב התצלום')+otherFrame(mn.front,'חזית התצלום')+otherFrame(mn.fullFrame,'התצלום המלא')+(mn.portraitDetails||[]).map(k=>otherFrame(k,'קטע מהתצלום')).join('')+(mn.copies||[]).map(k=>otherFrame(k,'עותק נוסף')).join('')
  const [book,page,paragraph]=mn.citation||[]
  const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">מקור, עמ׳ <bdi>${html(page)}</bdi></a>`:''
  const dates=[['תאריך מודפס',mn.imprint],['תאריך המצלמה',mn.cameraDate],['תקופה לפי התיקייה',mn.albumPeriod],['בשם הקובץ',mn.filePeriod]]
