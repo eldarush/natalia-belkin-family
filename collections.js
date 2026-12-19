@@ -6,7 +6,7 @@ function albumsPage(){
   const q=$('#aq').value,group=$('#category').value,filtered=A.filter(a=>inSource(a.origin)&&(!group||a.category===group))
   const results=filtered.filter(a=>matches(norm([a.title,a.desc,...a.ids.map(name)].join(' ')),q))
   const MN=window.MEDIA_NOTES||{}
-  let hs=q.trim()?uniq(filtered.flatMap(a=>a.rows)).filter(h=>matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.file,...M[h].ids.map(name)].filter(Boolean).join(' ')),q)):[]
+  let hs=q.trim()?uniq(filtered.flatMap(a=>a.rows)).filter(h=>matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.cameraDate,MN[h]?.imprint,MN[h]?.filePeriod,MN[h]?.albumPeriod,MN[h]?.file,...M[h].ids.map(name)].filter(Boolean).join(' ')),q)):[]
   replaceQuery({q,group})
   const videos=films.filter(f=>inSource(f.origin)&&(!group||group==='Видео')&&matches(norm([f.title,f.desc,'Армавир видео'].join(' ')),q))
   const shelf=inSource(2)?pictureShelf(q,group):''
@@ -24,7 +24,7 @@ let currentSet=[],currentPhoto=0,scale=1,origin=''
 function showPhoto(h,set=''){
  if(!M[h])return
  const [group,id]=set.split('/')
- let hs=group==='file'&&files[+id]?.gallery?files[+id].gallery:group==='contrib'&&contributionById(id)?.media?contributionById(id).media:group==='person'&&P[id]?[...P[id].photos,...P[id].related||[]]:group==='home'?[F.building,F.couple,F.museum,F.lab]:group==='slides'?[F.hero,F.sisters,F.chile]:A.find(a=>a.slug===(id||M[h].albums[0]))?.rows||[h]
+ let hs=group==='file'&&files[+id]?.gallery?files[+id].gallery:group==='contrib'&&contributionById(id)?.media?contributionById(id).media:group==='person'&&P[id]?[...P[id].photos,...P[id].related||[]].filter(x=>inSource(M[x].origin)&&Boolean(M[x].contextIds?.includes(id))===Boolean(M[h].contextIds?.includes(id))):group==='home'?[F.building,F.couple,F.museum,F.lab]:group==='slides'?[F.hero,F.sisters,F.chile]:A.find(a=>a.slug===(id||M[h].albums[0]))?.rows||[h]
  origin=set;currentSet=uniq(hs.includes(h)?hs:[h,...hs]);currentPhoto=currentSet.indexOf(h)
  if(!viewer.open)viewer.showModal()
  document.body.classList.add('locked')
@@ -38,14 +38,19 @@ function photoSlide(delta){
  const storyIds=uniq([st>=0?st:null,...(mn.stories||[])].filter(x=>x!=null&&R[x]))
  const [book,page,paragraph]=mn.citation||[]
  const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">Источник, с. <bdi>${html(page)}</bdi></a>`:''
+ const dates=[['Дата на снимке',mn.imprint],['Дата камеры',mn.cameraDate],['Период папки',mn.albumPeriod],['В названии файла',mn.filePeriod]]
+  .filter(([,value])=>value)
+  .map(([label,value])=>`${label} <bdi>${html(value)}</bdi>`).join(' · ')
+ const dateLine=dates?`<p class="photoDating">${dates}</p>`:''
+ const landmark=mn.landmark&&/^https:\/\//.test(mn.landmark)&&inSource(2)?`<a href="${html(mn.landmark)}" target="_blank" rel="noopener noreferrer">${provenance(2)}О месте ${icon('link',14)}</a>`:''
  const photoLinks=m.ids.map(k=>{
-  const label=m.contextIds?.includes(k)?'<small>В тексте · </small>':''
+  const label=m.contextIds?.includes(k)?'<small>Связано с записью · </small>':''
   return `<a href="#person/${k}">${label}${html(name(k))}</a>`
  }).join('')
  const txHtml=mn.transcript?`<details class="lightTranscript"${mn.transcript.length<=1200?' open':''}><summary>Расшифровка текста</summary><div class="transcriptBody" dir="auto">${html(mn.transcript)}</div></details>`:''
  viewer.innerHTML=`<div class="lightTop"><span>${currentPhoto+1} / ${currentSet.length}</span><div>${button('smaller','sub','Уменьшить')}${button('original','fit','По размеру окна')}${button('larger','add','Увеличить')}${button('close','close','Закрыть')}</div></div>
  <div class="lightStage">${currentSet.length>1?button('prev','left','Предыдущий снимок'):''}<div class="lightImage" tabindex="0">${img(h,m.caption,'',true)}</div>${currentSet.length>1?button('next','right','Следующий снимок'):''}</div>
- <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2>${mn.desc?`<p class="lightDesc">${html(mn.desc)}</p>`:''}${txHtml}<div>${citation}${m.mini?'<span>Сохранившаяся миниатюра</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Архивная запись${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">В папке ${html(m.original||'')}</a>`:(mn.folder?`<span class="lightFolder">${html(mn.folder)}${mn.file?' / '+html(mn.file):''}</span>`:'')}${storyIds.map(i=>`<a href="#story/${i}">${html(R[i].title)}</a>`).join('')}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${photoLinks}${m.docs.filter(n=>T[n]).map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${html(T[n])}</a>`).join('')}</div></div>`
+ <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2>${mn.desc?`<p class="lightDesc">${html(mn.desc)}</p>`:''}${dateLine}${txHtml}<div>${citation}${landmark}${m.mini?'<span>Сохранившаяся миниатюра</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Архивная запись${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">В папке ${html(m.original||'')}</a>`:(mn.folder?`<span class="lightFolder">${html(mn.folder)}${mn.file?' / '+html(mn.file):''}</span>`:'')}${storyIds.map(i=>`<a href="#story/${i}">${html(R[i].title)}</a>`).join('')}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${photoLinks}${m.docs.filter(n=>T[n]).map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${html(T[n])}</a>`).join('')}</div></div>`
  if(delta)$('#viewer [data-act="'+(delta>0?'next':'prev')+'"]')?.focus({preventScroll:true})
  else $('#viewer [data-act="close"]').focus({preventScroll:true})
  let x=0,y=0

@@ -60,6 +60,32 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
   if ((data.stories || []).length !== baseStoriesCount) {
    errors.push(`[${lang}] story count mismatch (${(data.stories || []).length} vs ${baseStoriesCount})`)
   }
+  for (const h of mediaIds) {
+   const m = data.media[h]
+   const context = m.contextIds || []
+   if (!Array.isArray(context) || context.some(id => !m.ids?.includes(id))) {
+    errors.push(`[${lang}] media ${h} has an invalid contextual link`)
+   }
+   if (JSON.stringify(context) !== JSON.stringify(base.media[h]?.contextIds || [])) {
+    errors.push(`[${lang}] media ${h} context disagrees with ru`)
+   }
+   if (m.year && !/^\d{4}(?:[–-]\d{4})?$/.test(m.year)) errors.push(`[${lang}] media ${h} malformed year`)
+  }
+  for (const id of peopleIds) {
+   const notes = data.people[id].photoNotes || []
+   const ref = base.people[id]?.photoNotes || []
+   if (!Array.isArray(notes) || notes.length !== ref.length) {
+    errors.push(`[${lang}] person ${id} photo note count disagrees with ru`)
+    continue
+   }
+   for (const [i, note] of notes.entries()) {
+    if (!note?.text?.trim() || !Array.isArray(note.media) || !note.media.length ||
+        note.media.some(h => !data.media[h]?.ids?.includes(id)) ||
+        note.origin !== 1 || JSON.stringify(note.media) !== JSON.stringify(ref[i].media)) {
+     errors.push(`[${lang}] invalid or unlinked photo note ${id} #${i}`)
+    }
+   }
+  }
   const contribs = Array.isArray(data.contributions) ? data.contributions : []
   if (contribs.length !== baseContribs.length) {
    errors.push(`[${lang}] contributions count mismatch (${contribs.length} vs ${baseContribs.length})`)

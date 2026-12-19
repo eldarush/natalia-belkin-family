@@ -131,3 +131,12 @@
 .kinLine li{font-size:.94rem;margin:4px 0 10px}
 .kinLine li a{display:inline-block;max-width:100%;padding-block:3px}
 .kinLine li div{font-size:.9rem}
+
+.photoDating{margin:7px auto;color:#d1dace;font-size:.91rem;line-height:1.5}
+.photoFact{max-width:75ch;margin-block:16px;padding-inline-start:16px;border-inline-start:3px solid var(--archive)}
+.photoFact>div{display:flex;gap:8px;flex-wrap:wrap;margin-block-start:10px}
+.photoFact button{width:86px;height:78px;overflow:hidden;border-radius:6px;padding:0}
+.photoFact button img{object-fit:cover;width:100%;height:100%}
+.contextPhotos{margin-block:24px;padding-block:18px;border-block:1px solid #87968455}
+.contextPhotos summary{cursor:pointer;font-size:1.13rem;font-weight:600}
+.contextPhotos>p{margin-block:12px;max-width:75ch}

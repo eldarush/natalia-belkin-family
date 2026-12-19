@@ -75,7 +75,7 @@ function searchPage(){
   if(!q){$('#found').innerHTML=section('Часто встречаются в архиве',sourceSuggestions())+section('Открыть раздел',`<div class="browse">${[['people','Все люди'],['tree/M76/all','Всё древо'],['folders','Папки'],['stories','Истории семьи'],['timeline','Хроника'],['albums','Альбомы'],['library','Читальня'],['sources','Источники'],['contribute','Дополнить архив']].map(([u,t])=>btn(u,t,'','secondary')).join('')}</div>`);return}
   const results=findNames(q),arts=searchStories(q),books=O.filter(n=>inSource(1)&&matches(norm([B[n].title,B[n].author,B[n].desc].join(' ')),q))
   const MN=window.MEDIA_NOTES||{}
-  const hs=Object.keys(M).filter(h=>inSource(M[h].origin)&&matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.file].filter(Boolean).join(' ')),q))
+  const hs=Object.keys(M).filter(h=>inSource(M[h].origin)&&matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.cameraDate,MN[h]?.imprint,MN[h]?.filePeriod,MN[h]?.albumPeriod,MN[h]?.file].filter(Boolean).join(' ')),q))
   const group=(title,rows,content,url)=>rows.length?section(`${title} · ${rows.length}`,content,rows.length>6?'Показать все':'',url+'?q='+encodeURIComponent(q)):''
   $('#found').innerHTML=group('Люди',results,profiles(results.slice(0,8)),'people')+group('Истории',arts,stories(arts.slice(0,6)),'stories')+group('Читальня',books,shelf(books.slice(0,6)),'library')+group('Снимки и документы',hs,photoGrid(hs.slice(0,8)),'albums')||empty('В названиях и карточках совпадений нет.')
   const videos=films.filter(f=>inSource(f.origin)&&matches(norm(f.title+' '+f.desc+' Армавир видео'),q))

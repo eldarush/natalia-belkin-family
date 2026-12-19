@@ -75,7 +75,7 @@ function searchPage(){
   if(!q){$('#found').innerHTML=section('שמות המופיעים לעיתים קרובות בארכיון',sourceSuggestions())+section('מעבר למדור',`<div class="browse">${[['people','כל האנשים'],['tree/M76/all','האילן המלא'],['folders','תיקיות'],['stories','סיפורי המשפחה'],['timeline','ציר הזמן'],['albums','אלבומים'],['library','ספרייה'],['sources','מקורות'],['contribute','הוספה ותיקון']].map(([u,t])=>btn(u,t,'','secondary')).join('')}</div>`);return}
   const results=findNames(q),arts=searchStories(q),books=O.filter(n=>inSource(1)&&matches(norm([B[n].title,B[n].author,B[n].desc].join(' ')),q))
   const MN=window.MEDIA_NOTES||{}
-  const hs=Object.keys(M).filter(h=>inSource(M[h].origin)&&matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.file].filter(Boolean).join(' ')),q))
+  const hs=Object.keys(M).filter(h=>inSource(M[h].origin)&&matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.cameraDate,MN[h]?.imprint,MN[h]?.filePeriod,MN[h]?.albumPeriod,MN[h]?.file].filter(Boolean).join(' ')),q))
   const group=(title,rows,content,url)=>rows.length?section(`${title} · ${rows.length}`,content,rows.length>6?'הצגת הכול':'',url+'?q='+encodeURIComponent(q)):''
   $('#found').innerHTML=group('אנשים',results,profiles(results.slice(0,8)),'people')+group('סיפורים',arts,stories(arts.slice(0,6)),'stories')+group('ספרייה',books,shelf(books.slice(0,6)),'library')+group('תמונות ומסמכים',hs,photoGrid(hs.slice(0,8)),'albums')||empty('לא נמצאו כותרות או כרטיסים תואמים.')
   const videos=films.filter(f=>inSource(f.origin)&&matches(norm(f.title+' '+f.desc+' ארמוויר בסרטים'),q))

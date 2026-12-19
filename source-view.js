@@ -47,7 +47,7 @@ function configureSources(){
  ids=ids.filter(inSourcePerson)
  for(const [k,record] of Object.entries(completeArchive.P)){
   const v=P[k]=sourcePerson(record)
-  cachePeople[k]=norm([cacheNames[k],year(v.birth),year(v.death),v.birthplace,v.deathplace,v.burial,...v.notes].join(' '))
+  cachePeople[k]=norm([cacheNames[k],year(v.birth),year(v.death),v.birthplace,v.deathplace,v.burial,...v.notes,...(v.photoNotes||[]).filter(x=>inSource(x.origin)).map(x=>x.text)].join(' '))
   graph[k]=[]
  }
  E=E.filter(e=>inSource(e.origin)&&inSourcePerson(e.a)&&inSourcePerson(e.b)).map(sourceEdge)

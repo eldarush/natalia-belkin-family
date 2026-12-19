@@ -136,14 +136,20 @@ function person(k){
  const alt=uniq([p.name,p.married&&!name(k).endsWith(' '+p.married)?p.married:'',...p.aliases.filter(x=>/[а-яё]/i.test(x)&&(language==='en'||x===p.originalName))]).filter(v=>v!==name(k))
  const other=kin(k,'step','stepchild','uncle','nibling','grand','grandchild','engaged','cousin','second_cousin')
  const groups=[['Parents',parentIds(k)],['Marriages and family',kin(k,'partner')],['Children',childIds(k)],['Siblings',siblings(k)],['Other relationships',other]]
- const shots=uniq([...p.photos.slice(1),...p.related||[]]),articles=p.sources.map(Number),albums=A.filter(a=>inSource(a.origin)&&a.ids.includes(k))
+ const mediaItems=uniq([...p.photos.slice(1),...p.related||[]]).filter(h=>inSource(M[h].origin))
+ const shots=mediaItems.filter(h=>!M[h].contextIds?.includes(k))
+ const contextual=mediaItems.filter(h=>M[h].contextIds?.includes(k))
+ const facts=(p.photoNotes||[]).filter(n=>inSource(n.origin)).map(n=>`<article class="photoFact"><p>${provenance(n.origin)}${html(n.text)}</p><div>${n.media.map(h=>viewPhoto(h,mediaText(h),'person/'+k)).join('')}</div></article>`).join('')
+ const articles=p.sources.map(Number),albums=A.filter(a=>inSource(a.origin)&&a.ids.includes(k))
  const paths='M76'
  main.innerHTML=`${back('people','Everyone')}<div class="personIntro"><div>${p.photos.length?viewPhoto(p.photos[0],name(k),'person/'+k,'profilephoto',true):portrait(k,true)}</div><div><div class="nameSource">${provenance(p.origin,true)}</div><h1>${html(name(k))}</h1>${alt.length?`<p class="alt">${html(alt.join(' · '))}</p>`:''}<div class="lifedates">${dates.map(([t,a,b,x,y])=>`<div><small>${t}</small><span>${[a&&provenance(p.origins[x])+html(a),b&&(a&&p.origins[x]===p.origins[y]?'':provenance(p.origins[y]))+html(b)].filter(Boolean).join(' · ')}${x?fieldContributionTag(p,x):''}${y&&p.addedBy?.[y]!==p.addedBy?.[x]?fieldContributionTag(p,y):''}</span></div>`).join('')}</div>
  <div class="actions">${btn(treeURL(k),'Show in tree','tree')}${k!=='M76'?btn('tree/'+k+'/path/'+paths,`Connection to Natalia`,'','secondary'):''}</div></div></div>
  ${biography(k)}
  <div class="familygroups">${groups.map(([title,arr])=>arr.length?`<section><h2>${title}</h2>${arr.map(v=>{let direction=graph[k].find(e=>e.k===v);const d=direction?.e
  return `<div class="relative">${profile(v,relationLabel(v,direction?.t||'sibling',d),'person',kinMark(k,v),d)}<a class="ib" href="#tree/${v}" aria-label="Tree · ${html(name(v))}">${icon('tree')}</a></div>`}).join('')}</section>`:'').join('')}</div>
+ ${section('From the photographs',facts)}
  ${section('Photographs and documents',shots.length?photoGrid(shots,'person/'+k):'')}
+ ${contextual.length?`<details class="contextPhotos"><summary>Related albums and records · ${contextual.length}</summary><p>These links refer to the album, event or document. The person may be outside the frame.</p>${photoGrid(contextual,'person/'+k)}</details>`:''}
  ${section('Stories',stories(articles))}
  ${section('Family sources',docList(p.docs))}
  ${section('Albums',albumGrid(albums))}

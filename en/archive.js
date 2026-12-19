@@ -36,7 +36,7 @@ let cachePeople={},graph={}
 for(let k of ids){
  const p=P[k]
  cacheNames[k]=norm([name(k),p.name,p.married,...p.aliases].join(' '))
- cachePeople[k]=norm([cacheNames[k],...(p.indexTerms||[]),year(p.birth),year(p.death),p.birthplace,p.deathplace,p.burial,...p.notes].join(' '))
+ cachePeople[k]=norm([cacheNames[k],...(p.indexTerms||[]),year(p.birth),year(p.death),p.birthplace,p.deathplace,p.burial,...p.notes,...(p.photoNotes||[]).map(x=>x.text)].join(' '))
  graph[k]=[]
 }
 const rev={cousin:'cousin',second_cousin:'second_cousin',partner:'partner',sibling:'sibling',engaged:'engaged',parent:'child',adopt:'adopted',step:'stepchild',uncle:'nibling',grand:'grandchild'}
