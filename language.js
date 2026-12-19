@@ -33,7 +33,41 @@ function originalText(){
  })
  return ruRequested
 }
+// Passage offsets refer to the original Russian line. Translations share the line index only.
+function passageTerm(k,line,range){
+ if(language==='ru'){
+  const text=Array.isArray(range)?line.slice(...range):range
+  return norm(text).length>=2?text:''
+ }
+ const words=' '+norm(line)+' '
+ const candidates=[P[k].name,...(P[k].aliases||[])].map(norm).filter(s=>s.length>=3&&s.includes(' '))
+ return candidates.find(s=>words.includes(' '+s+' '))||''
+}
+function linkPassages(n){
+ const article=$('.manuscript'),rows=$$('[data-line]',article),mentions=new Map()
+ for(const k of ids){
+  for(const [book,line] of P[k].passages||[]){
+   if(book!==Number(n)||!rows[line])continue
+   if(!mentions.has(line))mentions.set(line,new Set())
+   mentions.get(line).add(k)
+  }
+ }
+ if(!mentions.size)return
+ const label=loc('Люди в этом фрагменте','People in this passage','אנשים בקטע הזה')
+ const show=loc('Показывать ссылки на людей в тексте','Show profile links in the text','הצגת קישורים לפרופילים בטקסט')
+ $('.readerTitle').insertAdjacentHTML('beforeend',`<label class="showPeople"><input type="checkbox" checked> ${show}</label>`)
+ $('.showPeople input').onchange=e=>article.classList.toggle('plainText',!e.target.checked)
+ for(const [i,keys] of mentions){
+  const group=document.createElement('div')
+  group.className='passagePeople'
+  group.setAttribute('role','group')
+  group.setAttribute('aria-label',label)
+  group.innerHTML=[...keys].map(k=>`<a href="#person/${k}"><bdi>${html(name(k))}</bdi></a>`).join('')
+  rows[i].after(group)
+ }
+}
 function activateReader(n){
+ linkPassages(n)
  const print=location.protocol==='file:'&&window.LOCALPRINTS?.[n]
  if(print){
   const [url,count,size]=print

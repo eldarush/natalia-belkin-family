@@ -24,7 +24,10 @@ document.addEventListener('toggle',async e=>{
  target.innerHTML='<p>פתיחת קטעים…</p>'
  try{
   const lib=await loadLibrary()
-  target.innerHTML=P[k].passages.filter(x=>x[0]===n).map(([n,j,word])=>`<a class="hit" href="#read/${n}/${j}${language==='he'?'?q='+encodeURIComponent(word):''}"><small>${html(chapter(n,j))} · פסקה ${j+1}</small><p>${highlight(excerpt(lib[n][j],word,220),word)}</p></a>`).join('')
+  target.innerHTML=P[k].passages.filter(x=>x[0]===n).map(([n,j,range])=>{
+   const word=passageTerm(k,lib[n][j],range)
+   return `<a class="hit" href="#read/${n}/${j}${word?'?q='+encodeURIComponent(word):''}"><small>${html(chapter(n,j))} · פסקה ${j+1}</small><p>${highlight(excerpt(lib[n][j],word,220),word)}</p></a>`
+  }).join('')
   d.dataset.ready='1'
  }catch(e){target.innerHTML=empty('לא ניתן לפתוח את הקטעים. נא לרענן את העמוד.')}
 },true)

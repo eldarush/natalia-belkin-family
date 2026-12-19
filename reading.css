@@ -51,3 +51,11 @@ mark{background:#f0e1a2;color:#26331c}
 .bookcard .readingNote{margin-inline:0;padding:0;border:0;background:transparent;font-size:.92rem;margin-block:0 .9rem}
 .readerTitle .readingNote{margin-top:1.35rem}
 @media print{.readingNote{color:inherit;border:0;background:none}}
+
+.showPeople{display:inline-flex;align-items:center;gap:.55rem;margin-top:.95rem;color:var(--forest);cursor:pointer;font:500 .93rem/1.35 var(--sans,system-ui)}
+.showPeople input{width:1rem;height:1rem;accent-color:var(--forest);flex:none}
+.passagePeople{display:flex;flex-wrap:wrap;gap:.35rem .45rem;margin:-.3rem 0 1.35rem;font:500 .88rem/1.45 var(--sans,system-ui)}
+.manuscript .passagePeople a{display:inline-flex;align-items:center;min-height:30px;max-width:100%;padding:.25rem .68rem;color:var(--forest);border:1px solid #3c604f3b;border-radius:1.15rem;background:#5879610b;text-decoration:none}
+.manuscript .passagePeople a:is(:hover,:focus-visible){background:#5879611f;text-decoration:underline}
+.plainText .passagePeople{display:none}
+@media print{.passagePeople,.showPeople{display:none!important}}
