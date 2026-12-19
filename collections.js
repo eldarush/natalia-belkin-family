@@ -14,10 +14,17 @@ function albumsPage(){
  }
  $('#aq').oninput=debounce(render,130);$('#category').onchange=render;render()
 }
+function lessonIndex(album){
+ const notes=window.MEDIA_NOTES||{}
+ const starts=album.rows.filter((h,i)=>notes[h]?.lesson&&notes[h].lesson!==notes[album.rows[i-1]]?.lesson)
+ if(!starts.length)return ''
+ const links=starts.map(h=>`<button type="button" class="secondary" data-photo="${h}" data-set="album/${album.slug}"><bdi>${html(M[h].caption)}</bdi></button>`)
+ return `<details class="lessonIndex" open><summary>${loc('К уроку','Jump to a lesson','מעבר לשיעור')}</summary><div>${links.join('')}</div></details>`
+}
 function albumPage(slug){
  const a=A.find(a=>a.slug===slug)
  if(!a){albumsPage();return}
- main.innerHTML=back('albums','Все альбомы')+pageTitle(a.title,a.desc)+`<div class="fileSlide"><span class="count">${itemsCount(a.rows.length)}</span> <button type="button" class="secondary" data-photo="${a.rows[0]}" data-set="album/${a.slug}">${icon('next',18)} Листать альбом</button></div>`+photoGrid(a.rows,'album/'+slug)+section('Люди этой главы',a.ids.length?profiles(a.ids):'')+section('Из семейного архива',docList(a.docs))
+ main.innerHTML=back('albums','Все альбомы')+pageTitle(a.title,a.desc)+`<div class="fileSlide"><span class="count">${itemsCount(a.rows.length)}</span> <button type="button" class="secondary" data-photo="${a.rows[0]}" data-set="album/${a.slug}">${icon('next',18)} Листать альбом</button></div>`+lessonIndex(a)+photoGrid(a.rows,'album/'+slug)+section('Люди этой главы',a.ids.length?profiles(a.ids):'')+section('Из семейного архива',docList(a.docs))
 }
 const viewer=$('#viewer')
 let currentSet=[],currentPhoto=0,scale=1,origin=''
@@ -58,7 +65,8 @@ function photoSlide(delta){
   return `<a href="#person/${k}">${label}${html(name(k))}</a>`
  }).join('')
  const photoLinks=m.ids.length>10?`<details class="linkedProfiles"><summary>Связанные профили · ${m.ids.length}</summary><div>${linkedPeople}</div></details>`:linkedPeople
- const txHtml=mn.transcript?`<details class="lightTranscript"${mn.transcript.length<=1200?' open':''}><summary>Расшифровка текста</summary><div class="transcriptBody" dir="auto">${html(mn.transcript)}</div></details>`:''
+ const origTx=mn.lesson&&mn.originalTranscript&&mn.originalTranscript!==mn.transcript?`<details class="transcriptOrig"><summary>Текст тетради</summary><div class="transcriptBody" dir="auto">${html(mn.originalTranscript)}</div></details>`:''
+ const txHtml=mn.transcript?`<details class="lightTranscript"${mn.transcript.length<=1200?' open':''}><summary>${mn.lesson?'Перевод и словарь':'Расшифровка текста'}</summary><div class="transcriptBody" dir="auto">${html(mn.transcript)}</div>${origTx}</details>`:''
  viewer.innerHTML=`<div class="lightTop"><span>${currentPhoto+1} / ${currentSet.length}</span><div>${button('smaller','sub','Уменьшить')}${button('original','fit','По размеру окна')}${button('larger','add','Увеличить')}${button('close','close','Закрыть')}</div></div>
  <div class="lightStage">${currentSet.length>1?button('prev','left','Предыдущий снимок'):''}<div class="lightImage" tabindex="0">${img(h,m.caption,'',true)}</div>${currentSet.length>1?button('next','right','Следующий снимок'):''}</div>
  <div class="lightLegend"><h2>${provenance(m.origin)}${html(mediaText(h))}</h2>${mn.desc?`<p class="lightDesc">${html(mn.desc)}</p>`:''}${dateLine}${txHtml}<div>${citation}${diaryLink}${extraFrames}${landmark}${m.mini?'<span>Сохранившаяся миниатюра</span>':''}${mediaContributionLink(m)}${m.archive?`<a href="${html(m.archive)}" target="_blank" rel="noopener noreferrer">${provenance(2)}Архивная запись${m.archiveTab?' · '+loc('запись ','record ','רשומה ')+m.archiveTab:''} ${icon('link',14)}</a>`:''}${mediafiles[h]?.length?`<a href="#file/${mediafiles[h][0]}">В папке ${html(m.original||'')}</a>`:(mn.folder?`<span class="lightFolder">${html(mn.folder)}${mn.file?' / '+html(mn.file):''}</span>`:'')}${storyIds.map(i=>`<a href="#story/${i}">${html(R[i].title)}</a>`).join('')}${a?`<a href="#album/${a.slug}">${html(a.title)}</a>`:''}${photoLinks}${m.docs.filter(n=>T[n]).map(n=>`<a href="#${B[n]?'read':'source'}/${n}">${html(T[n])}</a>`).join('')}</div></div>`

@@ -283,7 +283,7 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
     const media = baseData.media[h]
     const sameEdition = mnByLang.ru[h]
     const error = message => errors.push(`[${ed.lang}] ${h} ${message}`)
-    for (const key of ['front', 'reverse', 'portraitDetails', 'fullFrame', 'copies', 'portraitOf', 'unresolved', 'sceneDetail', 'citation', 'diaryEntry']) {
+    for (const key of ['lesson', 'front', 'reverse', 'portraitDetails', 'fullFrame', 'copies', 'portraitOf', 'unresolved', 'sceneDetail', 'citation', 'diaryEntry']) {
      if (JSON.stringify(entry[key]) !== JSON.stringify(sameEdition?.[key])) error(`${key} differs from ru`)
     }
     if (JSON.stringify(media?.ids) !== JSON.stringify(archivesByLang.ru.media[h]?.ids)) error('profile links differ from ru')
@@ -303,6 +303,11 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
      }
     }
     if (entry.unresolved && (entry.portraitOf || media?.ids.some(k => !media.contextIds?.includes(k)))) error('unresolved portrait has a confirmed subject')
+    if (media?.albums.includes('hebrew')) {
+     if (!Number.isInteger(entry.lesson) || entry.lesson < 1 || entry.lesson > 10 || !entry.originalTranscript || !entry.transcript) error('incomplete notebook lesson')
+     if (entry.originalTranscript !== mnByLang.ru[h]?.originalTranscript) error('notebook original differs across languages')
+     if (media.year || media.place || !media.contextIds?.includes('M76')) error('notebook exercises must stay separate from biographical dates and places')
+    }
     if (entry.citation) {
      const [doc, page, para] = entry.citation
      if (!media?.docs.includes(doc) || !page || !Number.isInteger(para) || para < 0 || !(para < baseData.books[doc]?.n)) error('invalid caption citation')

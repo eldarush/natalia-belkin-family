@@ -147,3 +147,8 @@
 .linkedProfiles a small{font-size:.82em;color:#bfd3c3}
 .lightLegend .otherFrame{font:inherit;font-size:.92rem;cursor:pointer;color:#f2e6c3;border:1px solid #ffffff5c;border-radius:.5rem;background:#213a30;padding:.45rem .8rem}
 .lightLegend .otherFrame:hover,.lightLegend .otherFrame:focus-visible{background:#345847}
+.lessonIndex{margin:1rem 0 1.4rem}
+.lessonIndex>summary{cursor:pointer;font-weight:600}
+.lessonIndex>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.5rem;margin-block-start:.75rem}
+.lessonIndex .secondary{justify-content:flex-start;text-align:start;white-space:normal;height:auto;min-height:44px}
+.transcriptBody{unicode-bidi:plaintext}
