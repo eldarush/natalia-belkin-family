@@ -3,13 +3,13 @@ function albumsPage(){
  const cats=[...uniq(A.map(a=>a.category)),'וידאו']
  main.innerHTML=pageTitle('אלבומים','דיוקנאות משפחתיים, מכתבים בכתב יד, רחובות של פעם ודפים מפנקסי קהילה.')+`<div class="filters">${field('aq','אלבום, כיתוב או שם',params.get('q')||'')}${select('category','סוג האלבום',[['','כל האלבומים'],...cats,['portraits',portraitLabel()]],params.get('group'))}</div><div id="arows"></div>`
  function render(){
-  const q=$('#aq').value,group=$('#category').value,filtered=A.filter(a=>!group||a.category===group)
+  const q=$('#aq').value,group=$('#category').value,filtered=A.filter(a=>inSource(a.origin)&&(!group||a.category===group))
   const results=filtered.filter(a=>matches(norm([a.title,a.desc,...a.ids.map(name)].join(' ')),q))
   const MN=window.MEDIA_NOTES||{}
   let hs=q.trim()?uniq(filtered.flatMap(a=>a.rows)).filter(h=>matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.file,...M[h].ids.map(name)].filter(Boolean).join(' ')),q)):[]
   replaceQuery({q,group})
-  const videos=films.filter(f=>(!group||group==='וידאו')&&matches(norm([f.title,f.desc,'ארמוויר בסרטים'].join(' ')),q))
-  const shelf=pictureShelf(q,group)
+  const videos=films.filter(f=>inSource(f.origin)&&(!group||group==='וידאו')&&matches(norm([f.title,f.desc,'ארמוויר בסרטים'].join(' ')),q))
+  const shelf=inSource(2)?pictureShelf(q,group):''
   $('#arows').innerHTML=shelf+filmLinks(videos)+albumGrid(results)+(hs.length?section('לפי כיתוב',photoGrid(hs.slice(0,120))):'')+(!results.length&&!hs.length&&!videos.length&&!shelf?empty():'')
  }
  $('#aq').oninput=debounce(render,130);$('#category').onchange=render;render()
@@ -93,7 +93,7 @@ function timeline(){
  main.innerHTML=pageTitle('ציר הזמן המשפחתי',`${rows[0].year} — ${rows.at(-1).year} · אירועים שתועדו במסמכים ובזיכרונות.`,btn('stories','לקריאת הסיפורים','book','secondary'))+`<div class="filters">${field('tquery','שם או אירוע',params.get('q')||'')}${select('era','תקופה',[['','כל השנים'],['0','לפני 1900'],['1','1900–1939'],['2','1940–1959'],['3','1960–1999'],['4','משנת 2000']],params.get('era'))}${select('location','עיר',[['','כל המקומות'],...places],params.get('place'))}${select('kind','אירוע',[['','כל האירועים'],...categories],params.has('kind')?params.get('kind'):'סיפור')}</div><div id="events"></div>`
  function render(){
   const q=$('#tquery').value,era=$('#era').value,place=$('#location').value,kind=$('#kind').value
-  const arr=rows.filter(r=>(!era||String([1900,1940,1960,2000,9999].findIndex(x=>r.year<x))===era)&&(!place||r.place===place)&&(!kind||r.kind===kind)&&matches(norm([r.title,r.place,r.year,...r.ids.map(k=>cacheNames[k])].join(' ')),q))
+  const arr=rows.filter(r=>inSource(r.origin)&&(!era||String([1900,1940,1960,2000,9999].findIndex(x=>r.year<x))===era)&&(!place||r.place===place)&&(!kind||r.kind===kind)&&matches(norm([r.title,r.place,r.year,...r.ids.map(k=>cacheNames[k])].join(' ')),q))
   replaceQuery({q,era,place,kind:kind||'all'})
   let displayed=0
   $('#events').innerHTML=arr.length?`<p class="resultCount">${plural(arr.length,'אירוע','אירועים','אירועים')}</p><div class="timeline">${arr.map(r=>{

@@ -42,7 +42,7 @@ function finder(code,ph,current,handler){
  let index=0
  const pick=k=>{box.hidden=true;handler(k)}
  const show=()=>{
-  let q=input.value.trim(),choices=q?findNames(q).slice(0,12):uniq([current,'M76','M234','M235','M77','M73','M74','M66','M68','M91','Y15'])
+  let q=input.value.trim(),choices=q?findNames(q).slice(0,12):uniq([current,'M76','M234','M235','M77','M73','M74','M66','M68','M91','Y15']).filter(inSourcePerson)
   index=0
   box.hidden=false;box.innerHTML=choices.length?choices.map((k,i)=>`<button type="button" data-pick="${k}" class="profile ${i===0?'chosen':''}">${portrait(k)}<span><strong>${html(name(k))}</strong><small>${[years(k),html(P[k].birthplace)].filter(Boolean).join(' · ')}</small></span></button>`).join(''):empty()
   box.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>pick(btn.dataset.pick))
@@ -66,7 +66,7 @@ function pickHTML(id,ph,k=''){
 }
 function drawRelations(k,to,blood){
  let target=$('#treebody')
- const path=relationPath(k,to,blood?'blood':'all')
+ const path=inSourcePerson(k)&&inSourcePerson(to)?relationPath(k,to,blood?'blood':'all'):[]
  target.innerHTML=`<div class="paths"><div class="pair"><div><label for="start">מאת</label>${pickHTML('start','הקלדת שם',k)}</div><a class="ib" aria-label="החלפת סדר האנשים" href="#tree/${to}/path/${k}${blood?'/kin':''}">⇄</a><div><label for="end">אל</label>${pickHTML('end','הקלדת שם',to)}</div></div><label class="check"><input id="blood" type="checkbox" ${blood?'checked':''}> קרבת דם בלבד</label>
  ${path.length?`<h2>${path.length===1?'נבחר אדם אחד':plural(path.length-1,'קשר','קשרים','קשרים')}</h2><div class="chain">${path.map(({k,t,e})=>`<div class="pathnode">${e?`<div class="via"><span>${provenance(e.origin)}${relationLabel(k,t,e)}</span><div>${edgeSources(e)}</div></div>`:''}${profile(k)}</div>`).join('')}</div>`:empty('לא נמצא מסלול במצב זה. אפשר לנסות לכלול את כל קשרי המשפחה.')}</div>`
  const nav=(a,b,on=blood)=>location.hash=`tree/${a}/path/${b}${on?'/kin':''}`
@@ -144,11 +144,17 @@ function layoutTree(root,mode,depth){
 }
 function treePage(k,mode='family',other,option){
  if(!P[k])k='M76'
+ if(mode!=='path'&&ids.length&&!inSourcePerson(k))k=ids[0]
  const modes=[['family','משפחה'],['ancestors','דורות קודמים'],['descendants','צאצאים'],['path','מה הקשר'],['all','האילן המלא']]
  if(!modes.some(([id])=>id===mode))mode='family'
  const path=mode==='path',to=path&&P[other]?other:'M76'
  const depth=[2,3,4,5,20].includes(+other)?+other:3
  main.innerHTML=`<div class="treePage">${pageTitle('אילן היוחסין','',!path?pickHTML('treeSearch','חיפוש אדם'):'')}<nav class="tabs">${modes.map(([id,label])=>`<a href="#tree/${k}/${id}${id==='path'?'/'+to:''}" ${id===mode?'aria-current="page"':''}>${label}</a>`).join('')}</nav><div id="treebody"></div></div>`
+ if(!ids.length){
+  $('#treebody').innerHTML=empty(loc('Нет выбранных источников.','No sources selected.','לא נבחרו מקורות.'))
+  if($('#treeSearch'))$('#treeSearch').disabled=true
+  return
+ }
  if(mode==='all'){completeTree(k);return}
  if(path){drawRelations(k,to,option==='kin');return}
  finder('treeSearch','',k,i=>{if(i===k){$('#treeSearch').value='';$('#treeSearch').blur();selectNode(k)}else location.hash=treeURL(i,mode)})

@@ -51,7 +51,7 @@ function originBar(){
  $('#edition').onclick=e=>{let lang=e.target.closest('[data-language]')?.dataset.language;if(lang&&lang!==language)changeEdition(lang)}
 }
 function originOptions(){
- return select('proofFilter',loc('Происхождение сведений','Filter by source','סינון לפי מקור'),[['',loc('Все источники','All sources','כל המקורות')],['1',sourceTitle(1)],['2',sourceTitle(2)],['4',sourceTitle(4)],['3',sourceTitle(3)],['new',loc('Только новые имена','Research additions only','שמות שנוספו במחקר')]],params.get('proof')||'')
+ return select('proofFilter',loc('Группа имён','Profile group','קבוצת שמות'),[['',loc('Все имена','All names','כל השמות')],['3',loc('В архиве и в исследовании','In both archive and research','בארכיון וגם במחקר')],['new',loc('Только новые имена','Research additions only','שמות שנוספו במחקר')]],params.get('proof')||'')
 }
 function sourceTest(k,type){
  if(type==='new')return P[k].origins.name===2

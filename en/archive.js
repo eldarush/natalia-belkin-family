@@ -1,5 +1,6 @@
 'use strict'
-const {people:P,edges:E,media:M,albums:A,stories:R,books:B,bookorder:O,texts:T,events:V,featured:F}=window.ARCHIVE
+let {people:P,edges:E}=window.ARCHIVE
+const {media:M,albums:A,stories:R,books:B,bookorder:O,texts:T,events:V,featured:F}=window.ARCHIVE
 const $=(s,root=document)=>root.querySelector(s)
 const $$=(s,root=document)=>[...root.querySelectorAll(s)]
 const html=(s='')=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
@@ -28,9 +29,10 @@ const dateText=s=>s?s.replace(/^ABT /,aroundYear()+' ').replace(/^0/,'').replace
 const years=k=>{const p=P[k],b=year(p.birth),d=year(p.death);return b&&d?`${b} — ${d}`:b?`b. ${b}`:d?`d. ${d}`:''}
 const byYear=(a,b)=>Number(year(P[a].birth)||9999)-Number(year(P[b].birth)||9999)
 const byName=(a,b)=>familyName(a).localeCompare(familyName(b),'en')||simple(name(a)).localeCompare(simple(name(b)),'en')||byYear(a,b)
-const ids=Object.keys(P).sort(byName)
+let ids=Object.keys(P).sort(byName)
 const portrait=(k,big=false)=>P[k].photos[0]?img(P[k].photos[0],name(k),big?'face':'avatar',big):`<span class="${big?'face':'avatar'} initials" aria-hidden="true">${html(initial(k))}</span>`
-const cacheNames={},cachePeople={},graph={}
+const cacheNames={}
+let cachePeople={},graph={}
 for(let k of ids){
  const p=P[k]
  cacheNames[k]=norm([name(k),p.name,p.married,...p.aliases].join(' '))

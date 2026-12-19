@@ -231,7 +231,7 @@ function personContributionsBlock(k){
   ...Object.values(p.addedBy||{}),
   ...getContributions().filter(c=>(c.ids||[]).includes(k)).map(c=>c.id)
  ])
- const rows=linkedIds.map(contributionById).filter(Boolean)
+ const rows=inSource(4)?linkedIds.map(contributionById).filter(Boolean):[]
  const openGapsHtml=personGapsBlock(k)
  if(!rows.length)return openGapsHtml
  const title=loc('Дополнения и исправления родных','Family contributions & corrections','תרומות ותיקונים מבני משפחה')

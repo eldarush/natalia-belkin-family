@@ -11,6 +11,7 @@ function routePage(){
  const val=(location.hash.slice(1)||'home').split('?')
  const [key,...parts]=val[0].split('/')
  route=key;params=new URLSearchParams(val.slice(1).join('?'))
+ configureSources()
  const [a,b,c,d]=parts.map(s=>/^[a-zA-Z0-9-]{1,36}$/.test(s)&&!Object.hasOwn(Object.prototype,s)?s:'')
  const isNum=/^\d+$/.test(a||'')
  const active=({file:'folders',register:'sources',album:'albums',person:'people',story:'timeline',stories:'timeline',read:'library',source:'sources',contribution:'sources',about:'sources'})[route]||route
@@ -43,6 +44,7 @@ function routePage(){
   case 'about':aboutPage();title='About the archive';break
   default:home();title='Family archive'
  }
+ mountSources()
  editionContext(route,a)
  document.title=route==='home'?siteTitle+' · Family archive':title+' · '+siteTitle
 }
@@ -126,11 +128,15 @@ function peoplePage(){
 }
 function person(k){
  if(!P[k]){peoplePage();return}
+ if(!inSourcePerson(k)){
+  main.innerHTML=pageTitle(name(k))+empty(loc('Для этого человека нет сведений из отмеченных источников.','This profile has no records from the selected sources.','אין מידע על אדם זה במקורות שנבחרו.'))
+  return
+ }
  const p=P[k],dates=[['Birth',dateText(p.birth),p.birthplace,'birth','birthplace'],['Death',dateText(p.death),p.deathplace,'death','deathplace'],['Burial place','',p.burial,'','burial']].filter(([,a,b])=>a||b)
  const alt=uniq([p.name,p.married&&!name(k).endsWith(' '+p.married)?p.married:'',...p.aliases.filter(x=>/[а-яё]/i.test(x)&&(language==='en'||x===p.originalName))]).filter(v=>v!==name(k))
  const other=kin(k,'step','stepchild','uncle','nibling','grand','grandchild','engaged','cousin','second_cousin')
  const groups=[['Parents',parentIds(k)],['Marriages and family',kin(k,'partner')],['Children',childIds(k)],['Siblings',siblings(k)],['Other relationships',other]]
- const shots=uniq([...p.photos.slice(1),...p.related||[]]),articles=p.sources.map(Number),albums=A.filter(a=>a.ids.includes(k))
+ const shots=uniq([...p.photos.slice(1),...p.related||[]]),articles=p.sources.map(Number),albums=A.filter(a=>inSource(a.origin)&&a.ids.includes(k))
  const paths='M76'
  main.innerHTML=`${back('people','Everyone')}<div class="personIntro"><div>${p.photos.length?viewPhoto(p.photos[0],name(k),'person/'+k,'profilephoto',true):portrait(k,true)}</div><div><div class="nameSource">${provenance(p.origin,true)}</div><h1>${html(name(k))}</h1>${alt.length?`<p class="alt">${html(alt.join(' · '))}</p>`:''}<div class="lifedates">${dates.map(([t,a,b,x,y])=>`<div><small>${t}</small><span>${[a&&provenance(p.origins[x])+html(a),b&&(a&&p.origins[x]===p.origins[y]?'':provenance(p.origins[y]))+html(b)].filter(Boolean).join(' · ')}${x?fieldContributionTag(p,x):''}${y&&p.addedBy?.[y]!==p.addedBy?.[x]?fieldContributionTag(p,y):''}</span></div>`).join('')}</div>
  <div class="actions">${btn(treeURL(k),'Show in tree','tree')}${k!=='M76'?btn('tree/'+k+'/path/'+paths,`Connection to Natalia`,'','secondary'):''}</div></div></div>

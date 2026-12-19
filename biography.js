@@ -1,6 +1,6 @@
 'use strict'
 function eventSummary(k){
- const p=P[k],arr=V.filter(v=>v.ids.includes(k)).map(v=>({origin:v.origin,year:v.year,place:v.place,title:v.title,to:v.story!=null?'story/'+v.story:'read/'+v.doc}))
+ const p=P[k],arr=V.filter(v=>inSource(v.origin)&&v.ids.includes(k)).map(v=>({origin:v.origin,year:v.year,place:v.place,title:v.title,to:v.story!=null?'story/'+v.story:'read/'+v.doc}))
  for(const {t,e,k:v} of near(k,'partner','child')){
   if(t==='partner'&&e.date)arr.push({origin:e.dateOrigin,year:+year(e.date),title:'Брак · '+name(v),place:[e.date.length>4?dateText(e.date):'',e.city].filter(Boolean).join(' · '),to:eventTarget(e,'tree/'+k+'/path/'+v)})
   if(t==='partner'&&e.divorce)arr.push({origin:e.divorceOrigin,year:+year(e.divorce),title:divorceName()+' · '+name(v),place:dateText(e.divorce),to:eventTarget(e,'tree/'+k+'/path/'+v,'divorce')})
@@ -29,7 +29,7 @@ document.addEventListener('toggle',async e=>{
  }catch(e){target.innerHTML=empty('Не удалось открыть отрывки. Пожалуйста, обновите страницу.')}
 },true)
 function sitesByPerson(k){
- const rows=Array.from(new Map(P[k].sources.flatMap(i=>R[i].sources.map(source=>[source.url,source]))).values())
+ const rows=Array.from(new Map(P[k].sources.flatMap(i=>R[i].sources.filter(source=>inSource(source.origin||2)).map(source=>[source.url,source]))).values())
  if(!rows.length)return ''
  return `<details class="personal"><summary>Архивы и публикации <small>${refsCount(rows.length)}</small></summary><div class="sourcelist">${rows.map(sourceUrl).join('')}</div></details>`
 }

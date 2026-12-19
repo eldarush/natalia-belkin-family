@@ -3,13 +3,13 @@ function albumsPage(){
  const cats=[...uniq(A.map(a=>a.category)),'Video']
  main.innerHTML=pageTitle('Albums','Family portraits, handwritten letters, old streets and pages from vital records.')+`<div class="filters">${field('aq','Album, caption or name',params.get('q')||'')}${select('category','Album type',[['','All albums'],...cats,['portraits',portraitLabel()]],params.get('group'))}</div><div id="arows"></div>`
  function render(){
-  const q=$('#aq').value,group=$('#category').value,filtered=A.filter(a=>!group||a.category===group)
+  const q=$('#aq').value,group=$('#category').value,filtered=A.filter(a=>inSource(a.origin)&&(!group||a.category===group))
   const results=filtered.filter(a=>matches(norm([a.title,a.desc,...a.ids.map(name)].join(' ')),q))
   const MN=window.MEDIA_NOTES||{}
   let hs=q.trim()?uniq(filtered.flatMap(a=>a.rows)).filter(h=>matches(norm([mediaText(h),MN[h]?.desc,MN[h]?.transcript,MN[h]?.originalTranscript,MN[h]?.file,...M[h].ids.map(name)].filter(Boolean).join(' ')),q)):[]
   replaceQuery({q,group})
-  const videos=films.filter(f=>(!group||group==='Video')&&matches(norm([f.title,f.desc,'Armavir on film'].join(' ')),q))
-  const shelf=pictureShelf(q,group)
+  const videos=films.filter(f=>inSource(f.origin)&&(!group||group==='Video')&&matches(norm([f.title,f.desc,'Armavir on film'].join(' ')),q))
+  const shelf=inSource(2)?pictureShelf(q,group):''
   $('#arows').innerHTML=shelf+filmLinks(videos)+albumGrid(results)+(hs.length?section('Matching captions',photoGrid(hs.slice(0,120))):'')+(!results.length&&!hs.length&&!videos.length&&!shelf?empty():'')
  }
  $('#aq').oninput=debounce(render,130);$('#category').onchange=render;render()
@@ -93,7 +93,7 @@ function timeline(){
  main.innerHTML=pageTitle('Family timeline',`${rows[0].year} — ${rows.at(-1).year} · Events recorded in documents and memories.`,btn('stories','Read the stories','book','secondary'))+`<div class="filters">${field('tquery','Name or event',params.get('q')||'')}${select('era','Period',[['','All years'],['0','Before 1900'],['1','1900–1939'],['2','1940–1959'],['3','1960–1999'],['4','Since 2000']],params.get('era'))}${select('location','City',[['','All places'],...places],params.get('place'))}${select('kind','Event',[['','All events'],...categories],params.has('kind')?params.get('kind'):'Story')}</div><div id="events"></div>`
  function render(){
   const q=$('#tquery').value,era=$('#era').value,place=$('#location').value,kind=$('#kind').value
-  const arr=rows.filter(r=>(!era||String([1900,1940,1960,2000,9999].findIndex(x=>r.year<x))===era)&&(!place||r.place===place)&&(!kind||r.kind===kind)&&matches(norm([r.title,r.place,r.year,...r.ids.map(k=>cacheNames[k])].join(' ')),q))
+  const arr=rows.filter(r=>inSource(r.origin)&&(!era||String([1900,1940,1960,2000,9999].findIndex(x=>r.year<x))===era)&&(!place||r.place===place)&&(!kind||r.kind===kind)&&matches(norm([r.title,r.place,r.year,...r.ids.map(k=>cacheNames[k])].join(' ')),q))
   replaceQuery({q,era,place,kind:kind||'all'})
   let displayed=0
   $('#events').innerHTML=arr.length?`<p class="resultCount">${plural(arr.length,'event','events','events')}</p><div class="timeline">${arr.map(r=>{

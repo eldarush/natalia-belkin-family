@@ -163,3 +163,26 @@ html[dir=rtl] .event time{text-align:left}
 .lightLegend h2 .origin{margin-inline-end:10px}
 .lightLegend a .origin{margin-inline-end:3px}
 
+
+/* Source selection is shared by the linked indexes, biographies and tree. */
+.sourceChoices{min-inline-size:0;max-width:100%;margin:12px 0 22px;padding:6px 14px 10px;border:1px solid #cfd8ca;border-radius:12px;background:#fffdf8;font:15px/1.4 "Segoe UI",Arial,sans-serif;color:#284730}
+.sourceChoices + .tabs{margin-top:0}
+.sourceChoices legend{padding-inline:6px;font-weight:600}
+.sourceChoices>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.sourceChoice{display:flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:8px;min-height:40px;padding:4px 10px;cursor:pointer}
+.sourceChoice:has(:checked){background:#f1f4ed;border-color:#d9e2d4}
+.sourceChoice:focus-within{outline:2px solid #295939;outline-offset:2px}
+.sourceChoice input{width:17px;height:17px;flex:none;margin:0;cursor:pointer}
+.sourceChoice i.origin.written{font-size:15px;white-space:normal}
+.sourceChoices small{display:block;margin:5px 2px 0;color:#576351;font-size:13px}
+.sourceChoices #allSources{margin-inline-start:auto;min-height:40px;font-size:14px}
+.sourceChoices #allSources:disabled{color:#697467;cursor:default;text-decoration:none}
+.filters:has(+ .sourceChoices){margin-bottom:10px}
+@media(max-width:640px){
+ .sourceChoices{margin:10px 0 16px;padding:2px 9px 8px}
+ .sourceChoices>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .sourceChoice{padding:4px 6px;gap:6px;min-height:44px}
+ .sourceChoice i.origin.written{font-size:14px;gap:5px}
+ .sourceChoices #allSources{justify-self:center;margin:0;min-height:44px}
+}
+@media print{.sourceChoices button{display:none}}
