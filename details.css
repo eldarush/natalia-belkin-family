@@ -140,3 +140,8 @@
 .contextPhotos{margin-block:24px;padding-block:18px;border-block:1px solid #87968455}
 .contextPhotos summary{cursor:pointer;font-size:1.13rem;font-weight:600}
 .contextPhotos>p{margin-block:12px;max-width:75ch}
+.linkedProfiles{flex-basis:100%;max-width:76ch;margin-inline:auto}
+.linkedProfiles summary{cursor:pointer;color:#d6dfc9;font-weight:600;padding:6px}
+.linkedProfiles>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:8px 16px;text-align:start;margin-block:8px}
+.linkedProfiles a{padding:6px;overflow-wrap:anywhere}
+.linkedProfiles a small{font-size:.82em;color:#bfd3c3}

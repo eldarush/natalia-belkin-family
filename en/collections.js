@@ -44,10 +44,11 @@ function photoSlide(delta){
   .map(([label,value])=>`${label} <bdi>${html(value)}</bdi>`).join(' · ')
  const dateLine=dates?`<p class="photoDating">${dates}</p>`:''
  const landmark=mn.landmark&&/^https:\/\//.test(mn.landmark)&&inSource(2)?`<a href="${html(mn.landmark)}" target="_blank" rel="noopener noreferrer">${provenance(2)}About the place ${icon('link',14)}</a>`:''
- const photoLinks=m.ids.map(k=>{
+ const linkedPeople=m.ids.map(k=>{
   const label=m.contextIds?.includes(k)?'<small>In context · </small>':''
   return `<a href="#person/${k}">${label}${html(name(k))}</a>`
  }).join('')
+ const photoLinks=m.ids.length>10?`<details class="linkedProfiles"><summary>Related profiles · ${m.ids.length}</summary><div>${linkedPeople}</div></details>`:linkedPeople
  const txHtml=mn.transcript?`<details class="lightTranscript"${mn.transcript.length<=1200?' open':''}><summary>Transcription</summary><div class="transcriptBody" dir="auto">${html(mn.transcript)}</div>${origTx}</details>`:''
  viewer.innerHTML=`<div class="lightTop"><span>${currentPhoto+1} / ${currentSet.length}</span><div>${button('smaller','sub','Zoom out')}${button('original','fit','Fit to window')}${button('larger','add','Zoom in')}${button('close','close','Close')}</div></div>
  <div class="lightStage">${currentSet.length>1?button('prev','left','Previous photo'):''}<div class="lightImage" tabindex="0">${img(h,m.caption,'',true)}</div>${currentSet.length>1?button('next','right','Next photo'):''}</div>
