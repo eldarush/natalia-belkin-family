@@ -72,6 +72,10 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
    if (m.year && !/^\d{4}(?:[–-]\d{4})?$/.test(m.year)) errors.push(`[${lang}] media ${h} malformed year`)
   }
   for (const id of peopleIds) {
+   for (const h of data.people[id].photos || []) {
+    const shot = data.media[h]
+    if (!shot?.ids.includes(id) || shot.contextIds?.includes(id)) errors.push(`[${lang}] ${id} portrait ${h} has no direct identification`)
+   }
    const notes = data.people[id].photoNotes || []
    const ref = base.people[id]?.photoNotes || []
    if (!Array.isArray(notes) || notes.length !== ref.length) {
@@ -275,6 +279,33 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
     if (!baseData.media[h]) errors.push(`[${ed.lang}] media-notes references unknown media ${h}`)
     for (const si of entry.stories || []) {
      if (!baseData.stories[si]) errors.push(`[${ed.lang}] media-notes ${h} references unknown story ${si}`)
+    }
+    const media = baseData.media[h]
+    const sameEdition = mnByLang.ru[h]
+    const error = message => errors.push(`[${ed.lang}] ${h} ${message}`)
+    for (const key of ['front', 'reverse', 'portraitDetails', 'fullFrame', 'copies', 'portraitOf', 'unresolved', 'sceneDetail', 'citation', 'diaryEntry']) {
+     if (JSON.stringify(entry[key]) !== JSON.stringify(sameEdition?.[key])) error(`${key} differs from ru`)
+    }
+    if (JSON.stringify(media?.ids) !== JSON.stringify(archivesByLang.ru.media[h]?.ids)) error('profile links differ from ru')
+    for (const [key, opposite] of [['front', 'reverse'], ['reverse', 'front']]) {
+     if (entry[key] && (entry[key] === h || mnByLang[ed.lang][entry[key]]?.[opposite] !== h)) error(`missing reciprocal ${opposite}`)
+    }
+    if (entry.fullFrame && (entry.fullFrame === h || !mnByLang[ed.lang][entry.fullFrame]?.portraitDetails?.includes(h))) error('invalid full-frame link')
+    for (const detail of entry.portraitDetails || []) {
+     if (mnByLang[ed.lang][detail]?.fullFrame !== h) error('missing full-frame link on detail')
+    }
+    for (const copy of entry.copies || []) {
+     if (copy === h || !mnByLang[ed.lang][copy]?.copies?.includes(h)) error('invalid or one-way copy reference')
+    }
+    if (entry.portraitOf) {
+     for (const item of [media, baseData.media[entry.fullFrame]]) {
+      if (!item?.ids?.includes(entry.portraitOf) || item.contextIds?.includes(entry.portraitOf)) error('portrait subject absent from crop or source photograph')
+     }
+    }
+    if (entry.unresolved && (entry.portraitOf || media?.ids.some(k => !media.contextIds?.includes(k)))) error('unresolved portrait has a confirmed subject')
+    if (entry.citation) {
+     const [doc, page, para] = entry.citation
+     if (!media?.docs.includes(doc) || !page || !Number.isInteger(para) || para < 0 || !(para < baseData.books[doc]?.n)) error('invalid caption citation')
     }
     const mnText = [entry.desc, entry.transcript, entry.originalTranscript, entry.folder, entry.file].filter(Boolean).join('\n---\n')
     for (const f of scanText(mnText, `${ed.lang}:media-notes:${h}`)) {
