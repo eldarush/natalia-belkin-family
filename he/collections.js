@@ -53,7 +53,8 @@ function photoSlide(delta){
   if(detail?.sceneDetail)return html(M[k]?.caption||'תמונה נפרדת')
   return detail?.portraitOf?'קטע מהתצלום · '+html(name(detail.portraitOf)):'קטע מהתצלום'
  }
- const extraFrames=otherFrame(mn.reverse,'גב התצלום')+otherFrame(mn.front,'חזית התצלום')+otherFrame(mn.fullFrame,'התצלום המלא')+(mn.portraitDetails||[]).map(k=>otherFrame(k,detailLabel(k))).join('')+(mn.copies||[]).map(k=>otherFrame(k,'עותק נוסף')).join('')
+ const pages=(mn.companionPages||[]).map(k=>otherFrame(k,html(M[k]?.caption||''))).join('')
+ const extraFrames=pages+otherFrame(mn.reverse,'גב התצלום')+otherFrame(mn.front,'חזית התצלום')+otherFrame(mn.fullFrame,'התצלום המלא')+(mn.portraitDetails||[]).map(k=>otherFrame(k,detailLabel(k))).join('')+(mn.copies||[]).map(k=>otherFrame(k,'עותק נוסף')).join('')
  const [book,page,paragraph]=mn.citation||[]
  const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">מקור, עמ׳ <bdi>${html(page)}</bdi></a>`:''
  const dates=[['תאריך מודפס',mn.imprint],['תאריך המצלמה',mn.cameraDate],['תקופה לפי התיקייה',mn.albumPeriod],['בשם הקובץ',mn.filePeriod]]

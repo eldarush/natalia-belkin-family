@@ -53,7 +53,8 @@ function photoSlide(delta){
   if(detail?.sceneDetail)return html(M[k]?.caption||'Individual picture')
   return detail?.portraitOf?'Portrait detail · '+html(name(detail.portraitOf)):'Portrait detail'
  }
- const extraFrames=otherFrame(mn.reverse,'Back of photograph')+otherFrame(mn.front,'Front of photograph')+otherFrame(mn.fullFrame,'Full photograph')+(mn.portraitDetails||[]).map(k=>otherFrame(k,detailLabel(k))).join('')+(mn.copies||[]).map(k=>otherFrame(k,'Other copy')).join('')
+ const pages=(mn.companionPages||[]).map(k=>otherFrame(k,html(M[k]?.caption||''))).join('')
+ const extraFrames=pages+otherFrame(mn.reverse,'Back of photograph')+otherFrame(mn.front,'Front of photograph')+otherFrame(mn.fullFrame,'Full photograph')+(mn.portraitDetails||[]).map(k=>otherFrame(k,detailLabel(k))).join('')+(mn.copies||[]).map(k=>otherFrame(k,'Other copy')).join('')
  const [book,page,paragraph]=mn.citation||[]
  const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">Source, p. <bdi>${html(page)}</bdi></a>`:''
  const dates=[['Printed date',mn.imprint],['Camera date',mn.cameraDate],['Folder period',mn.albumPeriod],['In filename',mn.filePeriod]]

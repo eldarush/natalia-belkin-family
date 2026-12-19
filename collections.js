@@ -52,7 +52,8 @@ function photoSlide(delta){
   if(detail?.sceneDetail)return html(M[k]?.caption||'Отдельный кадр')
   return detail?.portraitOf?'Фрагмент снимка · '+html(name(detail.portraitOf)):'Фрагмент снимка'
  }
- const extraFrames=otherFrame(mn.reverse,'Оборотная сторона')+otherFrame(mn.front,'Лицевая сторона')+otherFrame(mn.fullFrame,'Полный снимок')+(mn.portraitDetails||[]).map(k=>otherFrame(k,detailLabel(k))).join('')+(mn.copies||[]).map(k=>otherFrame(k,'Другая копия')).join('')
+ const pages=(mn.companionPages||[]).map(k=>otherFrame(k,html(M[k]?.caption||''))).join('')
+ const extraFrames=pages+otherFrame(mn.reverse,'Оборотная сторона')+otherFrame(mn.front,'Лицевая сторона')+otherFrame(mn.fullFrame,'Полный снимок')+(mn.portraitDetails||[]).map(k=>otherFrame(k,detailLabel(k))).join('')+(mn.copies||[]).map(k=>otherFrame(k,'Другая копия')).join('')
  const [book,page,paragraph]=mn.citation||[]
  const citation=B[book]&&Number.isInteger(paragraph)?`<a class="captionSource" href="#read/${book}/${paragraph}">Источник, с. <bdi>${html(page)}</bdi></a>`:''
  const dates=[['Дата на снимке',mn.imprint],['Дата камеры',mn.cameraDate],['Период папки',mn.albumPeriod],['В названии файла',mn.filePeriod]]

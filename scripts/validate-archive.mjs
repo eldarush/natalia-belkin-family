@@ -283,7 +283,7 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
     const media = baseData.media[h]
     const sameEdition = mnByLang.ru[h]
     const error = message => errors.push(`[${ed.lang}] ${h} ${message}`)
-    for (const key of ['lesson', 'front', 'reverse', 'portraitDetails', 'fullFrame', 'copies', 'portraitOf', 'unresolved', 'sceneDetail', 'citation', 'diaryEntry']) {
+    for (const key of ['lesson', 'front', 'reverse', 'portraitDetails', 'fullFrame', 'copies', 'companionPages', 'portraitOf', 'unresolved', 'sceneDetail', 'citation', 'diaryEntry']) {
      if (JSON.stringify(entry[key]) !== JSON.stringify(sameEdition?.[key])) error(`${key} differs from ru`)
     }
     if (JSON.stringify(media?.ids) !== JSON.stringify(archivesByLang.ru.media[h]?.ids)) error('profile links differ from ru')
@@ -296,6 +296,9 @@ export function validateArchives(archivesByLang, rootDir = ROOT) {
     }
     for (const copy of entry.copies || []) {
      if (copy === h || !mnByLang[ed.lang][copy]?.copies?.includes(h)) error('invalid or one-way copy reference')
+    }
+    for (const page of entry.companionPages || []) {
+     if (page === h || !baseData.media[page] || !mnByLang[ed.lang][page]?.companionPages?.includes(h)) error('invalid or one-way companion page')
     }
     if (entry.portraitOf) {
      for (const item of [media, baseData.media[entry.fullFrame]]) {
