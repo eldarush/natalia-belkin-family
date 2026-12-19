@@ -145,3 +145,5 @@
 .linkedProfiles>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:8px 16px;text-align:start;margin-block:8px}
 .linkedProfiles a{padding:6px;overflow-wrap:anywhere}
 .linkedProfiles a small{font-size:.82em;color:#bfd3c3}
+.lightLegend .otherFrame{font:inherit;font-size:.92rem;cursor:pointer;color:#f2e6c3;border:1px solid #ffffff5c;border-radius:.5rem;background:#213a30;padding:.45rem .8rem}
+.lightLegend .otherFrame:hover,.lightLegend .otherFrame:focus-visible{background:#345847}
