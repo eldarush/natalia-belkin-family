@@ -144,7 +144,7 @@ function layoutTree(root,mode,depth){
 }
 function treePage(k,mode='family',other,option){
  if(!P[k])k='M76'
- if(mode!=='path'&&ids.length&&!inSourcePerson(k))k=ids[0]
+ if(mode!=='path'&&mode!=='all'&&ids.length&&!inSourcePerson(k)&&!graph[k].length)k=ids[0]
  const modes=[['family','Семья'],['ancestors','Предки'],['descendants','Потомки'],['path','Как связаны'],['all','Всё древо']]
  if(!modes.some(([id])=>id===mode))mode='family'
  const path=mode==='path',to=path&&P[other]?other:'M76'
